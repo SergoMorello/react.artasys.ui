@@ -1,22 +1,16 @@
-import { AllHTMLAttributes } from "react";
-import styles from "./style.module.scss";
-import type { UIComponent } from "../ui-types";
+import type { HTMLAttributes } from 'react';
+import { cx } from '../helpers';
+import type { UIComponent } from '../ui-types';
+import styles from './style.module.scss';
 
-export interface SpinnerProps extends UIComponent<Omit<AllHTMLAttributes<HTMLDivElement>, 'size'>> {
+export interface SpinnerProps extends UIComponent<HTMLAttributes<HTMLDivElement>> {
 	size?: 'small' | 'middle' | 'large';
+	/** White spinner for dark backgrounds. */
 	contrast?: boolean;
-};
+}
 
-const Spinner = ({size, contrast, ...props}: SpinnerProps) => {
-
-	const classes = ['ui-spinner'];
-
-	classes.push(styles['spinner']);
-	if (size) classes.push(styles[size], 'ui-spinner-' + size);
-	if (contrast) classes.push(styles['ui-spinner-contrast'], );
-	if (props.className) classes.push(props.className);
-
-	return(<div {...props} className={classes.join(' ')}></div>);
-};
-
-export default Spinner;
+export const Spinner = ({ size, contrast, className, brand: _brand, ...props }: SpinnerProps) => (
+	<div role="status" aria-label="Загрузка" {...props}
+		className={cx('ui-spinner', styles.spinner, size && styles[size], size && `ui-spinner-${size}`,
+			contrast && styles['ui-spinner-contrast'], className)} />
+);

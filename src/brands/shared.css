@@ -1,0 +1,26 @@
+:root {
+	--arta-ui-surface: #fff;
+	--arta-ui-text: #15253e;
+	--arta-ui-muted: #526580;
+	--arta-ui-border: #dfe6ef;
+	--arta-ui-accent: #1f6fa6;
+	--arta-ui-soft: #eaf3fb;
+	--arta-ui-danger: #b42336;
+	--arta-ui-danger-surface: #fff1f1;
+	--arta-ui-radius: 9px;
+	--arta-ui-focus: var(--arta-ui-accent);
+}
+
+[data-arta-theme="dark"] {
+	--arta-ui-color-scheme: dark;
+	--arta-ui-on-danger: #38030c;
+	--arta-ui-on-primary: #15253e;
+	--arta-ui-surface: #192335;
+	--arta-ui-text: #f6f8fd;
+	--arta-ui-muted: #b2bed0;
+	--arta-ui-border: #486079;
+	--arta-ui-accent: #7fc2ec;
+	--arta-ui-soft: #21334d;
+	--arta-ui-danger: #ff9da8;
+	--arta-ui-danger-surface: #3b202a;
+}

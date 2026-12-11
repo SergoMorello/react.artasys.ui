@@ -1,0 +1,41 @@
+.money {
+	font-variant-numeric: tabular-nums;
+}
+
+textarea.autoTextarea {
+	--textarea-edges: calc(2 * (var(--arta-ui-control-padding-block, 9px) + 1px));
+
+	field-sizing: content;
+	min-block-size: calc(var(--textarea-min-rows) * 1lh + var(--textarea-edges));
+	max-block-size: calc(var(--textarea-max-rows) * 1lh + var(--textarea-edges));
+	overflow-y: auto;
+	resize: none;
+	line-height: 1.5;
+}
+
+.withIcon {
+	position: relative;
+	display: block;
+	min-inline-size: 0;
+}
+
+.icon {
+	position: absolute;
+	inset-block: 0;
+	inset-inline-start: var(--arta-ui-input-icon-offset, 12px);
+	display: flex;
+	align-items: center;
+	inline-size: var(--arta-ui-input-icon-size, 16px);
+	color: var(--arta-ui-input-icon-color, var(--arta-ui-muted));
+	pointer-events: none;
+}
+
+.icon > * {
+	max-inline-size: 100%;
+	max-block-size: var(--arta-ui-input-icon-size, 16px);
+}
+
+/* Three classes: apps style their controls with up to two (`.field .app-input`); their padding must not take the room back from the icon. */
+.withIcon > .iconControl.iconControl {
+	padding-inline-start: calc(var(--arta-ui-input-icon-offset, 12px) * 2 + var(--arta-ui-input-icon-size, 16px));
+}

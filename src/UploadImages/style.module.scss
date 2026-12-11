@@ -1,0 +1,106 @@
+.container {
+	display: flex;
+	flex-direction: row;
+	flex-wrap: wrap;
+	justify-content: flex-start;
+	gap: 10px;
+	inline-size: 100%;
+}
+
+.image, .new {
+	position: relative;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	inline-size: 80px;
+	block-size: 80px;
+	border: 1px solid var(--neutral-300, var(--arta-ui-border));
+	border-radius: 3px;
+	background-color: var(--neutral-150, var(--arta-ui-soft));
+	cursor: pointer;
+	transition: scale 0.3s, box-shadow 0.3s;
+
+	&:hover {
+		scale: 1.03;
+		box-shadow: 0 0 6px 2px rgb(0 0 0 / 10%);
+	}
+
+	&:active {
+		scale: 0.99;
+		box-shadow: unset;
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--arta-ui-focus);
+		outline-offset: 2px;
+	}
+}
+
+.image > img {
+	inline-size: 100%;
+	object-fit: cover;
+}
+
+.close {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-end: 0;
+	z-index: 2;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	inline-size: 20px;
+	block-size: 20px;
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: pointer;
+	opacity: 0.7;
+	transition: transform 0.3s, opacity 0.3s;
+
+	&::before, &::after {
+		content: "";
+		position: absolute;
+		display: block;
+		inline-size: 100%;
+		block-size: 3px;
+		background-color: var(--neutral-900-text, var(--arta-ui-text));
+	}
+
+	&::before { transform: rotate(45deg); }
+	&::after { transform: rotate(-45deg); }
+
+	&:hover { opacity: 1; }
+
+	/* Armed: the next press removes the image */
+	&:focus {
+		inline-size: 100%;
+		block-size: 100%;
+		background-color: var(--error-primary, var(--arta-ui-danger));
+		opacity: 1;
+		transition: width 0.1s, height 0.3s;
+
+		&::before, &::after { background-color: var(--neutral-white, #fff); }
+	}
+}
+
+.new::after {
+	content: "+";
+	color: var(--neutral-500, var(--arta-ui-muted));
+	font-size: 1.9em;
+}
+
+.wait {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	background-color: #BED4DB9F;
+	backdrop-filter: blur(2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.image, .new, .close { transition: none; }
+}

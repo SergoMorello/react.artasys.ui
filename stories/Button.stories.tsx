@@ -1,5 +1,5 @@
-import { Meta, StoryFn } from '@storybook/react';
-import Button, { ButtonProps } from '../src/Button';
+import type { Meta, StoryFn } from '@storybook/react-vite';
+import { Button, type ButtonProps } from '../src';
 
 export default {
   title: 'UI/Button',

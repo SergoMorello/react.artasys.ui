@@ -1,10 +1,5 @@
-import {
-	useEffect,
-	useRef,
-	MouseEvent,
-	AllHTMLAttributes
-} from "react";
-import { UIComponent } from "../ui-types";
+import { useEffect, useRef, type HTMLAttributes, type KeyboardEvent, type MouseEvent } from 'react';
+import type { UIComponent } from '../ui-types';
 
 export type TFileMime = 'image/png' | 'image/jpg' | 'image/jpeg' | 'image/gif';
 
@@ -13,74 +8,86 @@ export type TFileData = {
 	type: TFileMime;
 	size: number;
 	mime: TFileMime;
+	/** Base64 without the `data:` prefix. */
 	data: string;
+	/** The whole data URL. */
 	base64?: string | null | ArrayBuffer;
 };
 
-export interface TFile<T = any> extends UIComponent<Omit<AllHTMLAttributes<T>, 'onChange' | 'accept'>> {
+export interface FileProps extends UIComponent<Omit<HTMLAttributes<HTMLDivElement>, 'onChange'>> {
+	/** Called once per picked file, after it has been read. */
 	onChange?: (data: TFileData) => void;
 	multiple?: boolean;
 	accept?: TFileMime[];
-};
+	disabled?: boolean;
+}
 
-const File = ({onChange, children, multiple, accept, ...props}: TFile) => {
+/** @deprecated Use FileProps. */
+export type TFile = FileProps;
+
+const readFile = (file: globalThis.File) => new Promise<TFileData>((resolve, reject) => {
+	const reader = new FileReader();
+	reader.onload = () => {
+		const result = reader.result;
+		const [prefix = '', data = ''] = result?.toString().split(';base64,') ?? [];
+		resolve({
+			name: file.name,
+			type: file.type as TFileMime,
+			size: file.size,
+			mime: prefix.replace('data:', '') as TFileMime,
+			data,
+			base64: result,
+		});
+	};
+	reader.onerror = () => reject(reader.error);
+	reader.readAsDataURL(file);
+});
+
+/** Opens the file dialog on click (or Enter / Space) and reads the picked files as base64. */
+export const File = ({ onChange, children, multiple, accept, disabled, brand: _brand, onClick, onKeyDown, ...props }: FileProps) => {
 	const selector = useRef<HTMLInputElement | null>(null);
-
-	const handleChange = (e: Event) => {
-		const target = e.target as HTMLInputElement
-		if (target.files) {
-			for(const file of target.files) {
-				const reader = new FileReader();
-				reader.onload = (evt) => {
-					const data = evt.target?.result?.toString().split(';base64,');
-					const mime = (data?.[0].replace('data:', '') ?? '') as TFileMime;
-					const contentData = data?.[1] ?? '';
-					if (typeof onChange === 'function') {
-						selector.current!.value = '';
-						onChange({
-							name: file.name,
-							type: file.type as TFileMime,
-							size: file.size,
-							mime: mime,
-							data: contentData,
-							base64: evt.target?.result
-						})
-					}
-				};
-				reader.readAsDataURL(file);
-			}
-		}
-	};
-
-	const handleDialog = (e: MouseEvent<HTMLDivElement>) => {
-		if (props.disabled) return;
-		selector.current!.click();
-		e.preventDefault();
-	};
-
-	const mount = () => {
-		const fileSelector = document.createElement('input');
-		fileSelector.setAttribute('type', 'file');
-		fileSelector.onchange = handleChange;
-		if (accept && accept.length > 0) {
-			fileSelector.setAttribute('accept', accept.join(','));
-		}
-		
-		if (multiple) {
-			fileSelector.setAttribute('multiple', 'multiple');
-		}
-		return fileSelector;
-	};
+	const latestOnChange = useRef(onChange);
+	latestOnChange.current = onChange;
 
 	useEffect(() => {
-		selector.current = mount();
+		const input = document.createElement('input');
+		input.type = 'file';
+		input.onchange = () => {
+			const files = Array.from(input.files ?? []);
+			input.value = '';
+			files.forEach(file => readFile(file).then(data => latestOnChange.current?.(data), () => {}));
+		};
+		selector.current = input;
 		return () => {
-			selector.current?.remove();
-		}
+			input.onchange = null;
+			selector.current = null;
+		};
 	}, []);
-	return(<div {...props} onClick={handleDialog}>
-		{children}
-	</div>)
-};
 
-export default File;
+	useEffect(() => {
+		const input = selector.current;
+		if (!input) return;
+		input.accept = accept?.join(',') ?? '';
+		input.multiple = Boolean(multiple);
+	}, [accept?.join(','), multiple]);
+
+	const openDialog = () => {
+		if (!disabled) selector.current?.click();
+	};
+
+	return <div role="button" tabIndex={disabled ? -1 : 0} aria-disabled={disabled || undefined} {...props}
+		onClick={(event: MouseEvent<HTMLDivElement>) => {
+			onClick?.(event);
+			if (event.defaultPrevented) return;
+			event.preventDefault();
+			openDialog();
+		}}
+		onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
+			onKeyDown?.(event);
+			if (event.defaultPrevented || (event.key !== 'Enter' && event.key !== ' ')) return;
+			event.preventDefault();
+			openDialog();
+		}}>
+		{children}
+	</div>;
+};

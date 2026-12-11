@@ -1,5 +1,5 @@
-import { Meta, StoryFn } from "@storybook/react";
-import FileInput, { IFileInput } from "../src/FileInput/FileInput"; // Укажите правильный путь к компоненту
+import type { Meta, StoryFn } from "@storybook/react-vite";
+import { FileInput, type FileInputProps } from '../src';
 
 export default {
   title: "Components/FileInput", // Название группы историй
@@ -26,7 +26,7 @@ export default {
 } as Meta<typeof FileInput>;
 
 // Шаблон для истории
-const Template: StoryFn<IFileInput> = (args) => <FileInput {...args} />;
+const Template: StoryFn<FileInputProps> = (args) => <FileInput {...args} />;
 
 // Базовая история
 export const Default = Template.bind({});

@@ -1,17 +1,17 @@
-import { Meta, StoryFn } from '@storybook/react';
-import Option from '../../src/Select/Option'; // Предположим, что Option находится в этом же каталоге
-import Optgroup from '../../src/Select/Optgroup'; // Аналогично для Optgroup
-import Select, { ISelect } from '../../src/Select/Select';
+import type { Meta, StoryFn } from '@storybook/react-vite';
+import { LegacySelect, type LegacySelectProps } from '../../src';
+
+const { Option, Optgroup } = LegacySelect;
 
 export default {
-  title: 'UI/Select/Select',
-  component: Select,
+  title: 'UI/LegacySelect',
+  component: LegacySelect,
   argTypes: {
     onChangeSelect: { action: 'change-select' },
   },
 } as Meta;
 
-const Template: StoryFn<ISelect> = (args) => <Select {...args} />;
+const Template: StoryFn<LegacySelectProps> = (args) => <LegacySelect {...args} />;
 
 export const Primary = Template.bind({});
 Primary.args = {

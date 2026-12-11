@@ -1,5 +1,5 @@
-import { Meta, StoryFn } from '@storybook/react';
-import File, { TFile } from '../src/File/File';
+import type { Meta, StoryFn } from '@storybook/react-vite';
+import { File, type FileProps } from '../src';
 
 export default {
   title: 'UI/File',
@@ -9,7 +9,7 @@ export default {
   },
 } as Meta;
 
-const Template: StoryFn<TFile> = (args) => <File {...args} />;
+const Template: StoryFn<FileProps> = (args) => <File {...args} />;
 
 export const Primary = Template.bind({});
 Primary.args = {

@@ -1,0 +1,30 @@
+.badge {
+	--badge-ink: var(--arta-ui-muted);
+	--badge-surface: var(--arta-ui-soft);
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	inline-size: fit-content;
+	padding: 2px 7px;
+	border: 1px solid transparent;
+	border-radius: 5px;
+	background: var(--badge-surface);
+	color: var(--badge-ink);
+	font-size: .75em;
+	font-weight: 650;
+	line-height: 1.45;
+}
+.badge[data-tone="info"] { --badge-ink: var(--arta-ui-accent); }
+.badge[data-tone="success"] { --badge-ink: var(--arta-ui-success, #126448); --badge-surface: var(--arta-ui-success-surface, #eaf8ef); }
+.badge[data-tone="warning"] { --badge-ink: var(--arta-ui-warning, #7a4c00); --badge-surface: var(--arta-ui-warning-surface, #fff4da); }
+.badge[data-tone="danger"] { --badge-ink: var(--arta-ui-danger); --badge-surface: var(--arta-ui-danger-surface); }
+.badge[data-outline] { background: transparent; border-color: currentColor; }
+.badge[data-rounded] { border-radius: 99px; }
+.badge[data-size="lg"] { padding: 4px 10px; font-size: .875em; }
+.dot { inline-size: 6px; block-size: 6px; border-radius: 50%; background: currentColor; }
+.icon { display: inline-flex; }
+.visuallyHidden { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: no-preference) {
+	.dot[data-pulse] { animation: pulse 1.8s ease 3; }
+}
+@keyframes pulse { 50% { opacity: .45; } }

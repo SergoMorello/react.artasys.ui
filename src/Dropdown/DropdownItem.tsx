@@ -2,15 +2,13 @@ import {
 	useContext,
 	AllHTMLAttributes,
 	ReactElement,
-	MouseEvent,
-	useMemo
+	MouseEvent
 } from "react";
+import { cx } from "../helpers";
 import styles from "./style.module.scss";
-import { Context } from "./Dropdown";
+import { DropdownContext, type TChildrenAction } from "./DropdownContext";
 
-export type TChildrenAction = {
-	close: () => void;
-};
+export type { TChildrenAction };
 
 export interface DropdownItemProps extends Omit<AllHTMLAttributes<HTMLLIElement>, 'children'> {
 	children?: ((action: TChildrenAction) => ReactElement) | string | ReactElement;
@@ -26,7 +24,7 @@ export const DropdownItem = ({
 	className,
 	...props
 }: DropdownItemProps) => {
-	const context = useContext(Context);
+	const context = useContext(DropdownContext);
 
 	const handleClick = (e: MouseEvent<HTMLLIElement>) => {
 		if (typeof onClick === 'function') {
@@ -37,15 +35,7 @@ export const DropdownItem = ({
 		}
 	};
 
-	const classNames = useMemo(() => {
-		const array = ['ui-dropdown-item'];
-
-		array.push(styles['item']);
-		if (active) array.push(styles['active'], 'active');
-		if (className) array.push(className);
-
-		return array.join(' ');
-	}, [active, className]);
+	const classNames = cx('ui-dropdown-item', styles.item, active && styles.active, active && 'active', className);
 
 	return(<li
 		{...props}

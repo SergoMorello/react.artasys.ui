@@ -1,0 +1,73 @@
+// Ячейки рисуются под одним полем ввода: вставка, автозаполнение кода и экранные дикторы
+// работают как с обычным полем, а межбуквенный интервал ставит каждую цифру в свою ячейку.
+.code {
+	--code-step: clamp(2.5rem, 12vw, 3.25rem);
+	--code-gap: 6px;
+
+	position: relative;
+	inline-size: calc(var(--code-length) * var(--code-step) - var(--code-gap));
+	max-inline-size: 100%;
+	container-type: inline-size;
+	border-radius: var(--arta-ui-radius);
+	overflow: clip;
+	direction: ltr;
+}
+
+.cells {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	grid-template-columns: repeat(var(--code-length), minmax(0, 1fr));
+	gap: var(--code-gap);
+	pointer-events: none;
+}
+
+.cells span {
+	border: 1px solid var(--arta-ui-border);
+	border-radius: var(--arta-ui-radius);
+	background: var(--arta-ui-surface);
+	transition: border-color .15s ease, background-color .15s ease;
+}
+
+.code .input {
+	--code-pitch: var(--code-step);
+
+	position: relative;
+	display: block;
+	// Запас справа под каретку и интервал после последней цифры
+	inline-size: calc(100% + var(--code-pitch));
+	min-block-size: 56px;
+	margin: 0;
+	padding: 0 0 0 calc((var(--code-pitch) - var(--code-gap) - 1ch) / 2);
+	border: 0;
+	background: transparent;
+	color: var(--arta-ui-text);
+	font: 600 1.25rem / 1.5 ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+	letter-spacing: calc(var(--code-pitch) - 1ch);
+	caret-color: var(--arta-ui-accent);
+}
+
+@supports (width: 1cqi) {
+	.code .input { --code-pitch: calc((100cqi + var(--code-gap)) / var(--code-length)); }
+}
+
+.input:focus-visible { outline: none; }
+
+.code:focus-within {
+	outline: 3px solid var(--arta-ui-focus);
+	outline-offset: 2px;
+}
+
+.code:focus-within .cells span { border-color: var(--arta-ui-accent); }
+.code:hover:not(:focus-within) .cells span { border-color: var(--arta-ui-muted); }
+
+.code:has(.input[aria-invalid="true"]) .cells span {
+	border-color: var(--arta-ui-danger);
+	background: var(--arta-ui-danger-surface);
+}
+
+.code:has(.input:disabled) .cells span { background: var(--arta-ui-soft); }
+
+@media (prefers-reduced-motion: reduce) {
+	.cells span { transition: none; }
+}

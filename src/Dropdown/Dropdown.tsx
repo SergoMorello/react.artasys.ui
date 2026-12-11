@@ -4,29 +4,27 @@ import {
 	useState,
 	FunctionComponentElement,
 	useEffect,
-	createContext,
-	Children,
+	forwardRef,
+	useId,
 	type FocusEvent,
-	useMemo,
-	MouseEvent
+	type KeyboardEvent,
+	type MouseEvent,
+	type Ref,
 } from "react";
 import styles from "./style.module.scss";
-import Arrow from "../Components/Arrow";
-import type {
-	DropdownItemProps,
-	TChildrenAction
-} from "./DropdownItem";
-import {DropdownItems} from "./DropdownItems";
-import { UIComponent } from "../ui-types";
-
-export const Context = createContext<TChildrenAction>({
-	close: () => {}
-});
+import { Arrow } from "../Components/Arrow/Arrow";
+import { cx } from "../helpers";
+import type { DropdownItemProps } from "./DropdownItem";
+import { DropdownContext } from "./DropdownContext";
+import { DropdownItems } from "./DropdownItems";
+import type { UIComponent } from "../ui-types";
 
 export interface DropdownProps extends UIComponent<AllHTMLAttributes<HTMLDivElement>> {
 	direction?: 'down' | 'up';
 	position?: 'left' | 'right';
+	/** The content keeps its own click; only the arrow opens the list. */
 	split?: boolean;
+	/** Opens on mouse hover and closes shortly after the pointer leaves. */
 	hover?: boolean;
 	arrow?: boolean;
 	items?: FunctionComponentElement<DropdownItemProps> | FunctionComponentElement<DropdownItemProps>[];
@@ -36,7 +34,15 @@ export interface DropdownProps extends UIComponent<AllHTMLAttributes<HTMLDivElem
 	onHide?: () => void;
 };
 
-const Dropdown = ({
+const HOVER_OPEN_DELAY = 50;
+const HOVER_CLOSE_DELAY = 200;
+
+const setRef = <T,>(ref: Ref<T> | undefined, value: T | null) => {
+	if (typeof ref === 'function') ref(value);
+	else if (ref) (ref as { current: T | null }).current = value;
+};
+
+export const Dropdown = forwardRef<HTMLDivElement, DropdownProps>(({
 	children,
 	className,
 	items,
@@ -49,113 +55,184 @@ const Dropdown = ({
 	enableRerenderItems = true,
 	onShow,
 	onHide,
+	onKeyDown,
+	onMouseEnter,
+	onMouseLeave,
+	onBlur,
 	...props
-}: DropdownProps) => {
-	const containerRef = useRef<HTMLDivElement>(null);
+}, ref) => {
+	const listId = useId();
+	const containerRef = useRef<HTMLDivElement | null>(null);
 	const hoverTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+	const pointerInside = useRef(false);
 	const [isOpen, setOpen] = useState(false);
+	const callbacks = useRef({ onShow, onHide });
+	callbacks.current = { onShow, onHide };
+	const wasOpen = useRef(false);
 
-	const close = () => {
-		setOpen(false);
-	};
-
-	const open = () => {
-		setOpen(true);
-	};
-
-	const toggle = () => {
-		setOpen((isOpen) => {
-			if (disabled) return false;
-			return !isOpen;
-		});
-	};
-
-	const handleClickArrow = () => {
-		toggle();
-	};
-
-	const handleClick = (event: MouseEvent) => {
-		if (!isOpen) {
-			event.preventDefault();
-		}
-		if (hoverTimeout.current) return;
-		if (!split || hover) toggle();
-	};
-
-	const handleBlur = (e: FocusEvent) => {
-		if (e.currentTarget.contains(e.relatedTarget)) return;
-		close();
-	};
-
-	const handleMouseEnter = () => {
-		if (!hover || isOpen || hoverTimeout.current) return;
-		hoverTimeout.current = setTimeout(open, 50);
-	};
-
-	const handleMouseOut = () => {
+	const clearHoverTimeout = () => {
 		if (hoverTimeout.current) {
 			clearTimeout(hoverTimeout.current);
 			hoverTimeout.current = null;
 		}
 	};
 
-	useEffect(() => {
-		const element = containerRef.current;
-		const classList = element?.classList;
-		if (isOpen) {
-			classList?.add(styles['opened']);
-			element?.focus();
-			if (typeof onShow === 'function') {
-				onShow();
-			}
-		}else{
-			classList?.remove(styles['opened']);
-			if (typeof onHide === 'function') {
-				onHide();
-			}
+	const close = () => {
+		clearHoverTimeout();
+		setOpen(false);
+	};
+
+	const open = (focus = true) => {
+		if (disabled) return;
+		setOpen(true);
+		if (focus) containerRef.current?.focus();
+	};
+
+	const toggle = () => {
+		if (isOpen) close();
+		else open();
+	};
+
+	const handleClick = (event: MouseEvent) => {
+		if (split) return;
+		if (!isOpen) event.preventDefault();
+		// Hovering already opened it: a click must not close it right away
+		if (hover && isOpen) return;
+		toggle();
+	};
+
+	const handleClickArrow = (event: MouseEvent) => {
+		if (!split) return;
+		event.stopPropagation();
+		toggle();
+	};
+
+	const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
+		onBlur?.(event);
+		if (event.currentTarget.contains(event.relatedTarget)) return;
+		// The pointer is still over a hover dropdown: leaving it closes the list
+		if (hover && pointerInside.current) return;
+		close();
+	};
+
+	const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+		onKeyDown?.(event);
+		if (event.defaultPrevented || disabled) return;
+
+		if (event.key === 'Escape' && isOpen) {
+			event.preventDefault();
+			close();
+			containerRef.current?.focus();
+			return;
 		}
-	}, [isOpen, onShow, onHide]);
 
-	const classNames = useMemo(() => {
-		const array = ['ui-dropdown'];
+		const onContainer = event.target === event.currentTarget;
+		if (onContainer && (event.key === 'Enter' || event.key === ' ')) {
+			event.preventDefault();
+			toggle();
+			return;
+		}
 
-		array.push(styles['container']);
-		if (className) array.push(className);
-		if (direction) array.push(styles[direction]);
-		if (position) array.push(styles[position]);
+		if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+			const list = document.getElementById(listId);
+			const focusable = Array.from(list?.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])') ?? []);
+			if (!isOpen) {
+				if (!onContainer) return;
+				event.preventDefault();
+				open();
+				return;
+			}
+			if (!focusable.length) return;
+			event.preventDefault();
+			const index = focusable.indexOf(document.activeElement as HTMLElement);
+			const next = event.key === 'ArrowDown'
+				? focusable[(index + 1) % focusable.length]
+				: focusable[(index <= 0 ? focusable.length : index) - 1];
+			next.focus();
+		}
+	};
 
-		return array.join(' ');
-	}, [className, direction, position]);
+	const handleMouseEnter = (event: MouseEvent<HTMLDivElement>) => {
+		onMouseEnter?.(event);
+		pointerInside.current = true;
+		if (!hover || disabled) return;
+		clearHoverTimeout();
+		if (isOpen) return;
+		hoverTimeout.current = setTimeout(() => {
+			hoverTimeout.current = null;
+			open(false);
+		}, HOVER_OPEN_DELAY);
+	};
 
-	return(<Context.Provider value={{
+	const handleMouseLeave = (event: MouseEvent<HTMLDivElement>) => {
+		onMouseLeave?.(event);
+		pointerInside.current = false;
+		clearHoverTimeout();
+		if (!hover || !isOpen) return;
+		hoverTimeout.current = setTimeout(() => {
+			hoverTimeout.current = null;
+			close();
+		}, HOVER_CLOSE_DELAY);
+	};
+
+	useEffect(() => {
+		if (disabled && isOpen) close();
+	}, [disabled]);
+
+	useEffect(() => clearHoverTimeout, []);
+
+	useEffect(() => {
+		if (isOpen === wasOpen.current) return;
+		wasOpen.current = isOpen;
+		if (isOpen) callbacks.current.onShow?.();
+		else callbacks.current.onHide?.();
+	}, [isOpen]);
+
+	const classNames = cx('ui-dropdown', styles.container, className, direction && styles[direction],
+		position && styles[position], split && styles.split, isOpen && styles.opened);
+
+	const showArrow = arrow && !disabled;
+	const arrowElement = showArrow && <Arrow className={styles['arrow']} onClick={handleClickArrow}/>;
+
+	return(<DropdownContext.Provider value={{
 		close
 	}}>
 		<div
 			{...props}
 			className={classNames}
-			ref={containerRef}
+			ref={(element) => {
+				containerRef.current = element;
+				setRef(ref, element);
+			}}
 			onMouseEnter={handleMouseEnter}
-			onMouseLeave={handleMouseOut}
-			tabIndex={1}
+			onMouseLeave={handleMouseLeave}
+			onKeyDown={handleKeyDown}
+			tabIndex={disabled ? -1 : (props.tabIndex ?? 0)}
+			aria-haspopup="true"
+			aria-expanded={isOpen}
+			aria-controls={disabled ? undefined : listId}
+			aria-disabled={disabled || undefined}
 			onBlur={handleBlur}
 		>
 			<div className={styles['content']} onClick={handleClick}>
-				{(position === 'left' && !disabled) && <Arrow className={styles['arrow']} onClick={handleClickArrow}/>}
+				{position === 'left' && arrowElement}
 				<div
 					className={styles['block'] + ' ui-dropdown-block' + (isOpen ? ' ' + styles['hide'] : '')}
 				>
 					{children}
 				</div>
-				{(position === 'right' && !disabled && arrow) && <Arrow className={styles['arrow']} onClick={handleClickArrow}/>}
+				{position === 'right' && arrowElement}
 			</div>
 			<DropdownItems
+				id={listId}
 				isOpen={isOpen}
 				disabled={disabled}
 				enableRerenderItems={enableRerenderItems}
 				items={items}
 			/>
 		</div>
-	</Context.Provider>);
-};
+	</DropdownContext.Provider>);
+});
 
-export default Dropdown;
+Dropdown.displayName = 'Dropdown';
+

@@ -1,31 +1,27 @@
-import {
-	useState,
-	useEffect,
-	AllHTMLAttributes,
-	ReactElement,
-	cloneElement,
-	useMemo
-} from "react";
-import styles from "./style.module.scss";
-import Loading from "../../Loading";
+import { cloneElement, type AllHTMLAttributes, type CSSProperties, type ReactElement } from 'react';
+import { Loading } from '../../Loading/Loading';
+import { cx } from '../../helpers';
+import styles from './style.module.scss';
 
 export interface ElementProps<T = any> extends Omit<AllHTMLAttributes<T>, 'children' | 'value'> {
-	children?: ((props: AllHTMLAttributes<T>) => ReactElement) | AllHTMLAttributes<T>["children"];
+	/** Renders the control; receives the remaining props. */
+	children?: ((props: AllHTMLAttributes<T>) => ReactElement) | AllHTMLAttributes<T>['children'];
 	error?: string;
 	formvalue?: string | number;
 	disabled?: boolean;
 	placeholder?: string;
-	styleContainer?: React.HTMLAttributes<T>["style"];
+	styleContainer?: CSSProperties;
 	classNameContainer?: string;
 	classNameContainerElement?: string;
-	beforeElement?: React.ReactElement;
-	afterElement?: React.ReactElement;
+	beforeElement?: ReactElement;
+	afterElement?: ReactElement;
 	hiddenContainer?: boolean;
 	withBorder?: boolean;
 	wait?: boolean;
 }
 
-const Element = ({
+/** Legacy field shell with a floating placeholder. New code uses `Field`. */
+export const Element = ({
 	children,
 	beforeElement,
 	afterElement,
@@ -35,54 +31,20 @@ const Element = ({
 	classNameContainer,
 	classNameContainerElement,
 	hiddenContainer,
-	formvalue,
+	formvalue: _formvalue,
 	wait,
 	withBorder = false,
 	...props
-}: ElementProps) => {
-	const [currentError, setCurrentError] = useState('');
-
-	useEffect(() => {
-		setCurrentError(error ?? '');
-	},[error]);
-
-	const classes = useMemo(() => {
-		const array = ['ui-form-element-container'];
-
-		array.push(styles['container']);
-		if (currentError) array.push(styles['error']);
-		if (props.disabled) array.push(styles['disabled']);
-		if (hiddenContainer) array.push(styles['hidden']);
-		if (withBorder) array.push(styles['border']);
-		if (classNameContainer) array.push(classNameContainer);
-
-		return array.join(' ');
-	}, [
-		currentError,
-		props.disabled,
-		hiddenContainer,
-		classNameContainer,
-		withBorder
-	]);
-
-	return(<>
-		<label
-			className={classes}
-			style={styleContainer}
-		>
-			<div className={'ui-form-element ' + styles['element'] + (classNameContainerElement ? ' ' + classNameContainerElement : '')}>
-				{beforeElement ? cloneElement(beforeElement, {key: 'ui-before-element'}) : null}
-				{typeof children === 'function' ? children(props) : null}
-				{placeholder && wait ? '' :  <span className={'ui-form-element-placeholder ' + styles['placeholder']}>{placeholder}</span>}
-				{wait && (
-						<Loading />
-				)}
-				{afterElement ? cloneElement(afterElement, {key: 'ui-after-element'}) : null}
-			</div>
-			
-		</label>
-		{currentError && <div className={'ui-form-error ' + styles['error']}>{currentError}</div>}
-	</>);
-}
-
-export default Element;
+}: ElementProps) => <>
+	<label style={styleContainer} className={cx('ui-form-element-container', styles.container, error && styles.error,
+		props.disabled && styles.disabled, hiddenContainer && styles.hidden, withBorder && styles.border, classNameContainer)}>
+		<div className={cx('ui-form-element', styles.element, classNameContainerElement)}>
+			{beforeElement && cloneElement(beforeElement, { key: 'ui-before-element' })}
+			{typeof children === 'function' ? children(props) : null}
+			{!(placeholder && wait) && <span className={cx('ui-form-element-placeholder', styles.placeholder)}>{placeholder}</span>}
+			{wait && <Loading />}
+			{afterElement && cloneElement(afterElement, { key: 'ui-after-element' })}
+		</div>
+	</label>
+	{error && <div role="alert" className={cx('ui-form-error', styles.error)}>{error}</div>}
+</>;

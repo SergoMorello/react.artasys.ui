@@ -1,0 +1,39 @@
+.modal {
+	max-inline-size: 440px;
+}
+.body {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 8px 6px 4px;
+	font-size: 16px;
+}
+.summary {
+	display: flex;
+	align-items: flex-start;
+	gap: 14px;
+}
+.image {
+	flex: none;
+	inline-size: 72px;
+	block-size: 72px;
+	border-radius: 8px;
+	object-fit: cover;
+	overflow: hidden;
+}
+.image.circle { border-radius: 50%; }
+.description {
+	flex: 1;
+	min-inline-size: 0;
+	white-space: pre-line;
+	overflow-wrap: anywhere;
+	color: var(--arta-ui-muted);
+}
+.actions {
+	display: flex;
+	justify-content: flex-end;
+	flex-wrap: wrap;
+	gap: 10px;
+	inline-size: 100%;
+	padding: 6px;
+}

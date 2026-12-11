@@ -1,0 +1,39 @@
+.container { position: relative; }
+
+.popup {
+	position: absolute;
+	inset-inline: 0;
+	inset-block-start: calc(100% + 4px);
+	z-index: 2;
+	padding: 4px;
+	border: 1px solid var(--arta-ui-border);
+	border-radius: var(--arta-ui-radius);
+	background: var(--arta-ui-surface);
+	color: var(--arta-ui-text);
+	box-shadow: 0 12px 28px rgb(0 0 0 / 20%);
+}
+
+.options {
+	max-block-size: min(240px, 35dvh);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.options li {
+	padding: 8px 10px;
+	border-radius: var(--arta-ui-radius);
+	cursor: pointer;
+	overflow-wrap: anywhere;
+}
+
+.options li:hover,
+.options li[aria-selected="true"] {
+	background: var(--arta-ui-soft);
+	outline: 1px solid var(--arta-ui-accent);
+	outline-offset: -1px;
+}
+
+.status { padding: 8px 10px; color: var(--arta-ui-muted); }

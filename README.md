@@ -1,7 +1,119 @@
-##	React Arta System UI
+# React Arta System UI
 
-### To use it, import global styles in App.tsx
+Общие React-компоненты ARTA. Пакет `react-artasys-ui` поддерживает React 18 и 19.
 
+Импортируйте только нужные компоненты: каждый компонент сам подключает свои стили, а остальные компоненты и их CSS не попадают в сборку приложения. Отдельно импортировать стили не нужно.
+
+```tsx
+import { Avatar, Image, Select, Tabs } from 'react-artasys-ui';
+
+<Avatar source={user.avatar} thumbhash={user.avatar_thumbhash} initials={user.initials} />;
+
+<Image source={previewUrl} thumbhash={thumbhash} alt="Превью файла" loading="lazy" />;
+
+<Select label="Роль" name="role" defaultValue="member">
+	<Select.Option value="member">Участник</Select.Option>
+	<Select.Option value="admin">Администратор</Select.Option>
+</Select>;
+
+<Tabs label="Настройки" defaultValue="profile" tabs={[
+	{ id: 'profile', label: 'Профиль', content: <ProfileForm /> },
+	{ id: 'access', label: 'Доступ', content: <AccessForm /> },
+]} />;
 ```
-import 'react-artasys-ui/dist/styles.css';
+
+## Компоненты
+
+| Компоненты | Использование |
+| --- | --- |
+| `Image`, `Avatar` | URL и Base64 ThumbHash, запасное содержимое, а у аватара инициалы. `Image` принимает стандартные параметры изображения, включая `srcSet` и `sizes`. `cover` заполняет контейнер с заданным размером. |
+| `Field`, `Input`, `FieldInput`, `CodeInput`, `Switch`, `Select` | Нативные контролы с подписью, подсказкой и ошибкой. `Field` подходит и для полей с маской приложения. Рефы контролов можно передать через `register()`. |
+| `ByteSizeInput` | Управляемое поле объёма. `value` и `onValueChange` используют байты. Параметр `name` добавляет значение в отправку формы. `className` получает поле числа, `selectClassName` — селект единиц, `fieldClassName` — обёртка с подписью, как у `Input`. |
+| `Button`, `Badge`, `NotificationBadge` | Действия, индикатор загрузки, статусы и счётчики. Тон статуса задаёт экран, например `danger` для ошибки. |
+| `Tabs`, `Pagination` | Переключение панелей и навигация. Ссылки по умолчанию используют `<a>`. В Inertia передайте `linkComponent={Link}`, а табам-ссылкам также передайте `path={usePage().url}`. |
+| `FileArea`, `Quota` | Выбор файлов, перетаскивание, ограничения и отображение прогресса. Приложение передаёт состояние загрузки по ключам `getFileUploadKey(file)`, выполняет загрузку, отмену и повтор. `Quota` принимает числа и форматтер приложения. |
+| `CookieConsentBanner` | Управляемый компонент с `open` и обработчиком результата. Приложение закрывает его после решения и сохраняет выбор. |
+| `useConfirmation`, `ConfirmationProvider` | Окно подтверждения на react-hoc-modal, см. [раздел ниже](#окно-подтверждения-useconfirmation). |
+| `PageHeader`, `Panel`, `Details` | Заголовок страницы, секция и список свойств. Действия, ссылки и иконки передаются как React-элементы. |
+
+Для табов внутри страницы можно использовать `value` и `onChange`, а `keepMounted` сохраняет состояние скрытых панелей. `syncHash` включает переходы по хешу в неуправляемом режиме. При использовании `anchors` или `anchorPrefix` внешняя ссылка может открыть нужную вкладку и прокрутить до элемента внутри неё.
+
+## Сборка пакета и бандл приложения
+
+- `dist` повторяет структуру `src`: на каждый модуль свой `.js` (ES) и `.cjs` (CommonJS), рядом его `.css`. Зависимости (`@react-input/mask`, `react-hook-form`, `thumbhash`, `react-hoc-modal`) не встраиваются в пакет, их ставит приложение.
+- В `package.json` указано `"sideEffects": ["**/*.css"]`, поэтому Vite, webpack и Next.js выбрасывают неиспользуемые модули. Например, `import { Input }` добавляет только `Input`, `Field` и маску телефона, примерно 3 КБ CSS вместо 90.
+- ES-модули сами импортируют свой CSS. Глобальный `import 'react-artasys-ui/dist/styles.css'` больше не нужен, а в приложении на Vite вреден: стили попадут в сборку дважды, и часть правил библиотеки окажется после стилей приложения. Файл `dist/styles.css` (он же `react-artasys-ui/styles.css`) оставлен для CommonJS и подключения без сборщика.
+- Директива `"use client"` стоит только в модулях, которые используют React. Поэтому серверный компонент Next.js (App Router) может импортировать компоненты прямо из `react-artasys-ui`, а `formatPhone` и `normalizeAmount` работают и на сервере.
+- В Node без сборщика ES-сборку импортировать нельзя из-за CSS-импортов. Используйте `require('react-artasys-ui')` или подключайте пакет через сборщик, как в SSR-сборке Vite (`ssr.noExternal`).
+
+## Устройство компонентов
+
+- Компонент лежит в `src/<Имя>/<Имя>.tsx` и экспортируется по имени (`export const Button`), а его параметры — как `<Имя>Props`. Прежние имена типов (`IForm`, `IFileInput`, `IUploadImages`, `IImage`, `ISelect`…) оставлены как устаревшие синонимы.
+- Если у компонента есть части, их собирает `index.ts` папки: `Dropdown.Item`, `LegacySelect.Option`, `LegacySelect.Optgroup`.
+- Стили лежат в `style.module.scss`. Цвета берутся из `--arta-ui-*` (`src/brands/shared.css`), а у старых компонентов сначала из переменных бренда (`--brand-*`, `--neutral-*`), затем из `--arta-ui-*`. Поэтому без класса бренда на `body` они тоже выглядят правильно.
+- Классы собираются через `cx()` из `src/helpers.ts`. Глобальные классы `ui-*` (`ui-button-container`, `ui-form-element`, `ui-checkbox-indicator`, `ui-select-container`…) сохранены, на них опираются стили приложений.
+- У интерактивных элементов есть видимый фокус (`--arta-ui-focus`) и управление с клавиатуры. Анимации отключаются при `prefers-reduced-motion`.
+- Старые компоненты (`Form`, `useForm`, `Element`, `LegacyInput`, `LegacySelect`, `Checkbox`, `File`, `FileInput`, `UploadImages`) оставлены для прежних экранов. В новом коде используйте `Field`, `Input`, `Select`, `Switch`, `FileArea`.
+
+## Режимы Input
+
+- `<Input type="tel" phoneRegion="RU" />` применяет маску России. Для США передайте `phoneRegion="US"`. `formatPhone` форматирует сохранённое значение, а `samePhone` сравнивает номера по цифрам.
+- `<Input type="money" />` группирует разряды и принимает точку или запятую. Перед отправкой формы `normalizeAmount` убирает пробелы и заменяет запятую на точку.
+- `<Input textarea rows={3} maxRows={8} />` увеличивает высоту при вводе. Используйте этот режим вместо прежних экспортов `TextArea` и `FieldTextArea`.
+- `<Input type="search" aria-label="Поиск" icon={<SearchIcon />} />` ставит иконку в начало однострочного поля и сдвигает текст. Иконка декоративная, поэтому полю нужен `label` или `aria-label`. Размер, отступ и цвет задают `--arta-ui-input-icon-size` (16px), `--arta-ui-input-icon-offset` (12px) и `--arta-ui-input-icon-color`. С `textarea` иконка не выводится.
+- `<Input type="number" />` и поле числа в `ByteSizeInput` выводятся без стрелок: число вводится с клавиатуры, стрелки клавиатуры его по-прежнему меняют.
+- Прежний инпут с `formvalue` и `onChangeText` доступен как `LegacyInput`.
+
+## Режимы Select
+
+- `Select.Editable` — поле ввода с результатами поиска, как при назначении роли. Передавайте текст через `value`, а варианты через `options` с полями `value`, `label` и необязательным `content` для отображения имени и email. `onChange(text, option)` получает вариант только при выборе. Для поиска на сервере задайте `filterOptions={false}` и передавайте статус через `emptyMessage`.
+- `Select.Checkbox` — список с флажками, как при редактировании ролей пользователя. Передавайте выбранные идентификаторы через `value` и обновляйте их в `onChange`. У закреплённого варианта задайте `disabled: true` и текст пояснения в `hint`.
+
+## Окно подтверждения useConfirmation
+
+Хук открывает окно подтверждения на [react-hoc-modal](https://www.npmjs.com/package/react-hoc-modal), без состояния `open` в экране. Пакет `react-hoc-modal` (^0.3.1) нужно установить в приложение. Один раз оберните приложение:
+
+```tsx
+import Modal from 'react-hoc-modal';
+import { ConfirmationProvider } from 'react-artasys-ui';
+
+<Modal.Provider>
+	<ConfirmationProvider theme="light">
+		<App />
+	</ConfirmationProvider>
+</Modal.Provider>
 ```
+
+```tsx
+const confirmDelete = useConfirmation<{ file: FileItem }>({
+	message: 'Удалить файл?',
+	danger: true,
+	titleSubmit: 'Удалить',
+	config: ({ file }) => ({ description: file.name, image: file.preview }),
+	onSubmit: ({ data }) => api.delete(data.file.id),
+});
+
+<Button onClick={() => confirmDelete.show({ file })}>Удалить</Button>
+```
+
+- `message` выводится в заголовке, `description`, `image` (с `imageThumbhash` и `enableImageCircle`) — в теле окна. `render(data)` заменяет тело своим содержимым.
+- `enableTextInput` добавляет поле текста (`textInputMultiline`, `textInputPassword`, `titleTextInput`). С `textRequire` кнопка отправки неактивна, пока поле пустое. `enableDateTimeInput` добавляет поле даты и времени не раньше текущего момента (`titleDateTimeInput`).
+- `onSubmit({ data, text, dateTime, hide, setWait })` получает данные из `show(data)`. Если вернуть промис, окно показывает загрузку, закрывается после успеха и остаётся открытым при ошибке. Если вернуть `true`, окно ждёт вызова `hide()`. В остальных случаях окно закрывается сразу.
+- `onCancel(data)` вызывается при нажатии отмены, Escape, клике по фону и смахивании вниз. Во время загрузки окно закрыть нельзя.
+- `config(data)` задаёт параметры, которые зависят от `show(data)`. Хук всегда вызывает последние `onSubmit` и `onCancel`, список зависимостей не нужен.
+- `titleSubmit` и `titleCancel` задают подписи кнопок (по умолчанию «Подтвердить» и «Отмена»). На узких экранах окно открывается как нижняя панель, это отключается через `bottomSheet={false}` у `ConfirmationProvider`.
+
+## Локальная сборка приложений
+
+`artaid.site` и `files.artasky.net` подключают библиотеку через `file:../react.artasys.ui`. Разместите три репозитория в одном каталоге. Сначала выполните `npm ci && npm run build` в библиотеке, затем выполните `npm ci && npm run build` в нужном приложении. После изменений библиотеки пересоберите её перед сборкой приложения.
+
+Библиотека и Storybook собираются на Vite. `npm run build` собирает `dist`, `npm run typecheck` проверяет типы, `npm run storybook` запускает Storybook на порту 6006, `npm test` запускает тесты.
+
+## Переход на общую библиотеку
+
+- В `artaid.site` передавайте в `Image` и `Avatar` существующие URL и ThumbHash. Маску телефона можно сохранить в адаптере на базе `Field`. Адреса страниц, авторизация и данные аккаунта остаются в приложении.
+- В `files.artasky.net` адаптер изображения может передать `source.imageUrl(size)` в `source`, `source.thumbhash` в `thumbhash` и собрать `srcSet` из 1x/2x URL. Адаптер аватара извлекает из пользователя URL, ThumbHash и инициалы. Ссылки пагинации передаются как `{ id, label, href, current }`.
+- В `panel.inmsk.net` нативный `Select` принимает `label`, `note`, `error`, `full` и `Select.Option`. Для табов передайте `badge={<NotificationBadge count={count} label={translatedLabel} />}`.
+- Если форма использует прежний кастомный селект с `onChangeSelect`, импортируйте `LegacySelect` и используйте его `LegacySelect.Option` и `LegacySelect.Optgroup`. Обычный `<Select>` использует нативный `HTMLSelectElement` и стандартный `onChange`.
+
+Стили компонентов используют CSS Modules. Для оформления сайта можно переопределять `--arta-ui-surface`, `--arta-ui-text`, `--arta-ui-muted`, `--arta-ui-border`, `--arta-ui-accent`, `--arta-ui-soft` и `--arta-ui-radius` в контейнере или на `:root`. Для тёмной темы задайте `data-arta-theme="dark"` на контейнере. Размер аватара регулируется через `--arta-avatar-size`, максимальный размер пропорционального изображения — через `--ui-image-max-width` и `--ui-image-max-height`.

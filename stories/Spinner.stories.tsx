@@ -1,5 +1,5 @@
-import { Meta, StoryFn } from '@storybook/react';
-import Spinner, { type SpinnerProps } from '../src/Spinner';
+import type { Meta, StoryFn } from '@storybook/react-vite';
+import { Spinner, type SpinnerProps } from '../src';
 
 export default {
   title: 'UI/Spinner',

@@ -1,5 +1,5 @@
-import { Meta, StoryFn } from '@storybook/react';
-import Element, { IElement } from '../../../src/Form/Element/Element';
+import type { Meta, StoryFn } from '@storybook/react-vite';
+import { Element, type ElementProps } from '../../../src';
 
 export default {
   title: 'UI/Form/Element',
@@ -9,7 +9,7 @@ export default {
   },
 } as Meta;
 
-const Template: StoryFn<IElement> = (args) => <Element {...args} />;
+const Template: StoryFn<ElementProps> = (args) => <Element {...args} />;
 
 export const Primary = Template.bind({});
 Primary.args = {

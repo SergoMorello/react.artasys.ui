@@ -1,59 +1,39 @@
-import {
-	type ChangeEvent,
-	ForwardedRef,
-	forwardRef
-} from "react";
-import Element,{
-	ElementProps
-} from "../Form/Element";
-import styles from "./style.module.scss";
-import { UIComponent } from "../ui-types";
+import { forwardRef, type ChangeEvent, type ForwardedRef, type ReactElement, type RefAttributes } from 'react';
+import { Element, type ElementProps } from '../Form/Element/Element';
+import { cx } from '../helpers';
+import type { UIComponent } from '../ui-types';
+import styles from './style.module.scss';
 
-export interface CheckboxProps<T extends string | number | boolean> extends Omit<UIComponent<ElementProps<HTMLInputElement>>, 'value'> {
+export interface CheckboxProps<T extends string | number | boolean = string> extends Omit<UIComponent<ElementProps<HTMLInputElement>>, 'value'> {
 	type?: 'checkbox' | 'radio';
 	value?: T;
 	onChecked?: (status: boolean, value: T) => void;
 }
 
-const CheckboxInput = <T extends string | number | boolean> ({
+const CheckboxInput = <T extends string | number | boolean>({
 	type = 'checkbox',
 	hiddenContainer = true,
 	placeholder,
 	onChecked,
 	onChange,
+	brand: _brand,
 	...props
 }: CheckboxProps<T>, ref: ForwardedRef<HTMLInputElement>) => {
+	const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+		onChange?.(event);
+		onChecked?.(event.target.checked, props.value as T);
+	};
 
-const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-	if (typeof onChange === 'function') {
-		onChange(event);
-	}
-	if (typeof onChecked === 'function') {
-		onChecked(event.target.checked, props.value as T);
-	}
+	return <Element {...props} hiddenContainer={hiddenContainer}>
+		{(inputProps) => <div className={cx('ui-checkbox-container', styles.container)}>
+			<input {...inputProps} ref={ref} type={type} onChange={handleChange}
+				className={cx('ui-checkbox', styles.input, inputProps.className)} />
+			<span className={cx('ui-checkbox-indicator', styles.indicator)} aria-hidden="true" />
+			<span className={cx('ui-checkbox-text', styles.text)}>{placeholder}</span>
+		</div>}
+	</Element>;
 };
 
-return (
-	<Element {...props} hiddenContainer={hiddenContainer}>
-		{(props) => (
-				<div className={'ui-checkbox-container ' + styles['container']}>
-					<input
-						{...props}
-						className={'ui-checkbox' + (props.className ? ' ' + props.className : '')}
-						type={type}
-						onChange={handleChange}
-						ref={ref}
-					/>
-					<span className={'ui-checkbox-indicator ' + styles['indicator']} />
-					<span className={'ui-checkbox-text ' + styles['text']}>{placeholder}</span>
-				</div>
-			)}
-	</Element>);
-};
-
-const Checkbox = forwardRef(CheckboxInput) as <
-  T extends string | number | boolean
->(
-  props: CheckboxProps<T> & React.RefAttributes<HTMLInputElement>
-) => React.ReactElement;
-export default Checkbox;
+export const Checkbox = forwardRef(CheckboxInput) as <T extends string | number | boolean = string>(
+	props: CheckboxProps<T> & RefAttributes<HTMLInputElement>
+) => ReactElement;

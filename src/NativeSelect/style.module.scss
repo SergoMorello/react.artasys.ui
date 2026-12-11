@@ -1,0 +1,106 @@
+$dropdown: '.select:not([multiple], [size]:not([size="1"]))';
+
+#{$dropdown} {
+	appearance: none;
+	padding-inline-end: 34px;
+	background-image:
+		linear-gradient(45deg, transparent 50%, var(--arta-ui-muted) 50%),
+		linear-gradient(135deg, var(--arta-ui-muted) 50%, transparent 50%);
+	background-position: right 19px center, right 14px center;
+	background-repeat: no-repeat;
+	background-size: 5px 5px;
+	color-scheme: var(--arta-ui-color-scheme, light);
+	cursor: pointer;
+
+	&:disabled {
+		cursor: not-allowed;
+	}
+}
+
+/* selector() first: autoprefixer 10 fails on "(decl) and selector()" */
+@supports selector(::picker(select)) and (appearance: base-select) {
+	#{$dropdown},
+	#{$dropdown}::picker(select) {
+		appearance: base-select;
+	}
+
+	#{$dropdown} {
+		gap: 10px;
+		align-items: center;
+		padding-inline-end: 14px;
+		background-image: none;
+
+		&:open:not([aria-invalid="true"], :user-invalid) {
+			border-color: var(--arta-ui-accent);
+		}
+
+		&::picker-icon {
+			box-sizing: border-box;
+			width: 8px;
+			height: 8px;
+			border: solid currentColor;
+			border-width: 0 1.5px 1.5px 0;
+			color: var(--arta-ui-muted);
+			rotate: 45deg;
+			content: "";
+			margin-inline-end: 2px;
+		}
+
+		&:open::picker-icon {
+			color: var(--arta-ui-accent);
+			rotate: 225deg;
+		}
+
+		&::picker(select) {
+			padding: 4px;
+			border: 1px solid var(--arta-ui-border);
+			border-radius: 9px;
+			background: var(--arta-ui-surface);
+			color: var(--arta-ui-text);
+			box-shadow: 0 12px 28px rgb(0 0 0 / 20%);
+			overscroll-behavior: contain;
+			max-block-size: min(320px, 50dvh);
+			max-inline-size: calc(100vw - 16px);
+			margin-block: 6px;
+		}
+
+		option {
+			min-block-size: 36px;
+			padding: 6px 10px;
+			border-radius: 5px;
+			white-space: normal;
+			overflow-wrap: anywhere;
+		}
+
+		option:checked {
+			background: var(--arta-ui-soft);
+		}
+
+		option:not(:disabled):is(:hover, :focus-visible) {
+			background: var(--arta-ui-soft);
+			outline: 1px solid var(--arta-ui-accent);
+			outline-offset: -1px;
+		}
+
+		option::checkmark {
+			color: var(--arta-ui-accent);
+		}
+	}
+}
+
+@media (forced-colors: active) {
+	#{$dropdown} {
+		appearance: auto;
+		padding-inline-end: 14px;
+		background-image: none;
+		color-scheme: normal;
+	}
+
+	@supports selector(::picker(select)) {
+		#{$dropdown}::picker(select) {
+			appearance: auto;
+		}
+	}
+}
+
+.select:dir(rtl) { background-position: left 14px center, left 19px center; }

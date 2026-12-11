@@ -1,5 +1,5 @@
-import { Meta, StoryFn } from '@storybook/react';
-import Loading, { type LoadingProps } from '../src/Loading';
+import type { Meta, StoryFn } from '@storybook/react-vite';
+import { Loading, type LoadingProps } from '../src';
 
 export default {
   title: 'UI/Loading',

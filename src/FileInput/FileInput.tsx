@@ -1,49 +1,39 @@
-import { ChangeEvent, ReactNode, useCallback, useRef, useState } from 'react';
-import Element, { ElementProps } from '../Form/Element';
-import { UIComponent } from '../ui-types';
+import { forwardRef, type ChangeEvent, type ReactNode } from 'react';
+import { Element, type ElementProps } from '../Form/Element/Element';
+import { cx } from '../helpers';
+import type { UIComponent } from '../ui-types';
 import styles from './style.module.scss';
 
-export interface IFileInput extends UIComponent<ElementProps<HTMLInputElement>> {
-    onChangeFiles?: (files: FileList | null) => void;
-    accept?: string;
-    multiple?: boolean;
-    children?: ReactNode;
-    wait?: boolean;
-    className?: string;
-    icon?: boolean;
+export interface FileInputProps extends UIComponent<ElementProps<HTMLInputElement>> {
+	onChangeFiles?: (files: FileList | null) => void;
+	accept?: string;
+	multiple?: boolean;
+	children?: ReactNode;
+	wait?: boolean;
+	className?: string;
+	icon?: boolean;
 }
 
-const FileInput = ({ onChange, onChangeFiles, accept, multiple, wait, children, className, icon, ...props }: IFileInput) => {
-    const fileInputRef = useRef<HTMLInputElement>(null);
+/** @deprecated Use FileInputProps. */
+export type IFileInput = FileInputProps;
 
-    const fileInputClasses = `
-        ${styles['file-btn']}
-        ${icon && !wait ? styles.icon : ''}
-    `.trim();
+export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(({
+	onChange, onChangeFiles, accept, multiple, wait, children, className, icon, brand: _brand, ...props
+}, ref) => {
+	const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+		onChange?.(event);
+		onChangeFiles?.(event.target.files);
+	};
 
-    const handleChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
-        const files = e.target.files;
+	return <Element {...props} wait={wait}>
+		{(inputProps) => <>
+			<input {...inputProps} ref={ref} type="file" accept={accept} multiple={multiple}
+				className={styles.input} onChange={handleChange} />
+			<div className={cx('ui-file-uploader', styles['file-btn'], icon && !wait && styles.icon, className)}>
+				{!wait && (children || 'Выбрать файл')}
+			</div>
+		</>}
+	</Element>;
+});
 
-        if (typeof onChange === "function") {
-            onChange(e);
-        }
-
-        if (typeof onChangeFiles === "function") {
-            onChangeFiles(files);
-        }
-    }, [onChange, onChangeFiles])
-
-
-    return(
-        <Element {...props} wait={wait}>
-            {(props) => 
-                <>
-                    <input type='file' ref={fileInputRef} onChange={handleChange} accept={accept} multiple={multiple} style={{ display: "none" }} {...props}/>
-                    <div className={`ui-file-uploader ${fileInputClasses} ${className || ""}`}>{!wait && (children || "Выбрать файл")}</div>
-                </>
-            }
-        </Element>
-    );
-};
-
-export default FileInput;
+FileInput.displayName = 'FileInput';

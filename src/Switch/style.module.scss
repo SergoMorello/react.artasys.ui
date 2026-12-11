@@ -1,0 +1,120 @@
+.switch {
+	position: relative;
+	min-inline-size: 0;
+}
+
+.input {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	opacity: 0;
+	clip-path: inset(50%);
+}
+
+.label {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	min-inline-size: 0;
+	min-block-size: 44px;
+	cursor: pointer;
+}
+
+.panel .label {
+	min-block-size: 68px;
+	padding: 16px;
+	border: 1px solid var(--arta-switch-panel-border, var(--arta-ui-border));
+	border-radius: 13px;
+	background: var(--arta-switch-panel-surface, var(--arta-ui-surface));
+}
+
+.copy {
+	flex: 1 1 auto;
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+}
+
+.copy strong {
+	display: block;
+	color: var(--arta-switch-title, var(--arta-ui-text));
+	font-size: 13px;
+	font-weight: 700;
+}
+
+.copy small {
+	display: block;
+	margin-block-start: 4px;
+	color: var(--arta-switch-description, var(--arta-ui-muted));
+	font-size: 11px;
+	line-height: 1.5;
+}
+
+.track {
+	position: relative;
+	flex: 0 0 44px;
+	block-size: 25px;
+	border-radius: 999px;
+	background: var(--arta-switch-track, #b8c7da);
+}
+
+.track::before {
+	content: '';
+	position: absolute;
+	inset-block-start: 3px;
+	inset-inline-start: 3px;
+	inline-size: 19px;
+	block-size: 19px;
+	border-radius: 50%;
+	background: var(--arta-switch-thumb, #fff);
+	box-shadow: 0 1px 4px #0002;
+}
+
+.input:checked + .label .track {
+	background: var(--arta-switch-active, var(--arta-ui-accent));
+}
+
+.input:checked + .label .track::before {
+	inset-inline-start: 22px;
+}
+
+.panel .input:checked + .label {
+	border-color: var(--arta-switch-panel-active-border, var(--arta-ui-accent));
+}
+
+.input:focus-visible + .label {
+	outline: 3px solid var(--arta-ui-focus);
+	outline-offset: 3px;
+}
+
+.input:disabled + .label {
+	cursor: not-allowed;
+	opacity: .58;
+}
+
+.input:disabled + .label .track {
+	background: var(--arta-switch-disabled, #d5dce6);
+}
+
+.input:disabled:checked + .label .track {
+	background: var(--arta-switch-active-disabled, #90b6ed);
+}
+
+@media (max-width: 650px) {
+	.panel .label { padding: 13px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.panel .label { transition: border-color .2s ease, background-color .2s ease; }
+	.track { transition: background-color .2s ease; }
+	.track::before { transition: inset-inline-start .2s ease; }
+}
+
+@media (forced-colors: active) {
+	.track { outline: 1px solid CanvasText; }
+	.track::before { background: CanvasText; }
+	.input:checked + .label .track::before { background: Highlight; }
+}

@@ -1,0 +1,104 @@
+.frame {
+	position: relative;
+	display: inline-grid;
+	max-inline-size: 100%;
+	min-inline-size: 0;
+	vertical-align: middle;
+}
+
+.frame[hidden] {
+	display: none;
+}
+
+.content {
+	position: relative;
+	display: block;
+	max-inline-size: 100%;
+}
+
+.proportional {
+	inline-size: min(
+		100%,
+		var(--ui-image-max-width, 160px),
+		calc(var(--ui-image-max-height, 100vh) * var(--ui-image-aspect-ratio))
+	);
+	aspect-ratio: var(--ui-image-aspect-ratio);
+}
+
+.proportional > .content {
+	position: absolute;
+	inset: 0;
+	inline-size: 100%;
+	block-size: 100%;
+	object-fit: contain;
+}
+
+/* Until the image has loaded, its thumbhash and shimmer stand in for it: a partly decoded image stays hidden. */
+.frame[data-image-state="loading"]:has(> .placeholder) > .content,
+.frame[data-image-fallback] > .content {
+	opacity: 0;
+}
+
+.fallback {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+}
+
+.placeholder {
+	position: absolute;
+	z-index: 1;
+	inset: 0;
+	overflow: hidden;
+	border-radius: inherit;
+	background-position: center;
+	background-repeat: no-repeat;
+	background-size: var(--ui-image-placeholder-fit, contain);
+	pointer-events: none;
+	transition: opacity 320ms ease-out;
+}
+
+.frame[data-image-state="ready"] > .placeholder {
+	opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.frame[data-image-state="ready"] > .placeholder {
+		display: none;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.placeholder::after {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(105deg, transparent 25%, rgb(255 255 255 / 32%) 50%, transparent 75%);
+		content: '';
+		animation: ui-image-shimmer 1.4s ease-in-out 200ms infinite backwards;
+	}
+
+	.frame[data-image-state="ready"] > .placeholder::after {
+		animation: none;
+		opacity: 0;
+	}
+}
+
+@keyframes ui-image-shimmer {
+	from { transform: translateX(-100%); }
+	to { transform: translateX(100%); }
+}
+
+.frame.cover {
+	--ui-image-placeholder-fit: cover;
+	inline-size: 100%;
+	block-size: 100%;
+}
+
+.cover > .content {
+	inline-size: 100%;
+	block-size: 100%;
+	min-inline-size: 0;
+	min-block-size: 0;
+	object-fit: cover;
+}

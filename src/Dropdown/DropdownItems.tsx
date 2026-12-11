@@ -4,13 +4,15 @@ import { useEffect, useMemo, useRef } from "react";
 
 export interface DropdownItemsProps extends Pick<DropdownProps, 'items' | 'disabled' | 'enableRerenderItems'> {
 	isOpen: boolean;
+	id?: string;
 };
 
 export const DropdownItems = ({
 	items,
 	isOpen,
 	enableRerenderItems,
-	disabled
+	disabled,
+	id
 }: DropdownItemsProps) => {
 	const listRef = useRef<HTMLUListElement>(null);
 
@@ -25,12 +27,13 @@ export const DropdownItems = ({
 		if (!isOpen || !listRef.current) {
 			// Очищаем стили при закрытии, чтобы при следующем открытии 
 			// расчеты начинались с исходной позиции
-			if (listRef.current) listRef.current.style.transform = '';
+			if (listRef.current) listRef.current.style.translate = '';
 			return;
 		}
 
-		// Сбрасываем старый трансформ перед новыми замерами
-		listRef.current.style.transform = '';
+		// Сбрасываем старое смещение перед новыми замерами. Отдельное свойство translate
+		// не мешает transform, которым анимируется появление списка
+		listRef.current.style.translate = '';
 
 		// Замеряем координаты элемента в его "чистом" исходном состоянии
 		const rect = listRef.current.getBoundingClientRect();
@@ -50,13 +53,14 @@ export const DropdownItems = ({
 
 		// Применяем смещение
 		if (translateX !== 0) {
-			listRef.current.style.transform = `translateX(${translateX}px)`;
+			listRef.current.style.translate = `${translateX}px 0`;
 		}
 	}, [isOpen]);
 
 	if (disabled) return null;
 
 	return(<ul
+		id={id}
 		className={`${styles['dropdown-list']} ui-dropdown-list`}
 		children={renderItems}
 		ref={listRef}

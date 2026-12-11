@@ -1,0 +1,17 @@
+.header, .panel { display: grid; gap: 12px; min-inline-size: 0; color: var(--arta-ui-text); }
+.row, .actions, .panelHeading { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.row { justify-content: space-between; }
+.heading { min-inline-size: 0; }
+.heading h1, .panelHeading h2 { margin: 0; overflow-wrap: anywhere; }
+.description { margin-block-start: 4px; color: var(--arta-ui-muted); }
+.panel {
+	padding: clamp(12px, 3vw, 24px);
+	border: 1px solid var(--arta-ui-border);
+	border-radius: var(--arta-ui-radius);
+	background: var(--arta-ui-surface);
+}
+.details { margin: 0; }
+.details > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 10px; padding-block: 8px; }
+.details > div + div { border-block-start: 1px solid var(--arta-ui-border); }
+.details dt { color: var(--arta-ui-muted); overflow-wrap: anywhere; }
+.details dd { margin: 0; overflow-wrap: anywhere; }

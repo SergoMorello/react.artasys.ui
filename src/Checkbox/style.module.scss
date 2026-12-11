@@ -1,73 +1,84 @@
-/* Checkbox */
-
 .container {
 	display: flex;
 	flex-direction: row;
 	justify-content: flex-start;
 	align-items: center;
-	height: 100%;
+	gap: 10px;
+	block-size: 100%;
 	cursor: pointer;
 	user-select: none;
-	gap: 10px;
-		input {
-			display: none;
-		}
+}
+
+/* Hidden but still focusable and announced */
+.input {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	opacity: 0;
+	clip-path: inset(50%);
 }
 
 .text {
-	color: var(--neutral-500);
+	color: var(--neutral-500, var(--arta-ui-muted));
 	font-size: 14px;
 }
 
 .indicator {
-	display: flex;
+	--checkbox-color: var(--brand-primary, var(--arta-ui-accent));
 	position: relative;
+	display: flex;
+	flex: none;
 	justify-content: center;
 	align-items: center;
-	outline: 1px solid var(--brand-primary);
-	outline-offset: -1px;
+	inline-size: 20px;
+	block-size: 20px;
 	border-radius: 2px;
-	width: 20px;
-	height: 20px;
-	aspect-ratio: 1/1;
+	outline: 1px solid var(--checkbox-color);
+	outline-offset: -1px;
+	aspect-ratio: 1 / 1;
 	transition: .1s;
-		&:hover {
-			box-shadow: inset 0 0 0 2px var(--brand-primary);
-		}
-		&::before {
-			content: "";
-			width: 35%;
-			height: 70%;
-			border: solid var(--neutral-white);
-			border-width: 0 2px 2px 0;
-			transform: rotate(45deg);
-			opacity: 0;
-			transition: scale 0.1s, opacity 0.1s;
-		}
+
+	&:hover { box-shadow: inset 0 0 0 2px var(--checkbox-color); }
+
+	&::before {
+		content: "";
+		inline-size: 35%;
+		block-size: 70%;
+		border: solid var(--neutral-white, #fff);
+		border-width: 0 2px 2px 0;
+		opacity: 0;
+		transform: rotate(45deg);
+		transition: scale 0.1s, opacity 0.1s;
+	}
 }
 
-.container > input[type="radio"] ~ .indicator {
-	border-radius: 50%;
-}
+.input[type="radio"] ~ .indicator { border-radius: 50%; }
 
-.container > input[type="radio"] ~ .indicator::before {
+.input[type="radio"] ~ .indicator::before {
+	inline-size: 70%;
+	block-size: 70%;
 	border-width: 0;
 	border-radius: inherit;
-	top: unset;
 	transform: unset;
-	width: 70%;
-	height: 70%;
 }
 
-.container > input[type="radio"]:checked ~ .indicator {
-	box-shadow: inset 0 0 0 5px var(--brand-primary);
+.input[type="radio"]:checked ~ .indicator { box-shadow: inset 0 0 0 5px var(--checkbox-color); }
+.input[type="checkbox"]:checked ~ .indicator { background-color: var(--checkbox-color); }
+.input:checked ~ .indicator::before { scale: 1; opacity: 1; }
+
+.input:focus-visible ~ .indicator {
+	outline: 2px solid var(--arta-ui-focus);
+	outline-offset: 2px;
 }
 
-.container > input[type="checkbox"]:checked ~ .indicator {
-	background-color: var(--brand-primary);
+.input:disabled ~ .indicator, .input:disabled ~ .text {
+	cursor: not-allowed;
+	opacity: .58;
 }
 
-.container > input:checked ~ .indicator::before {
-	scale: 1;
-	opacity: 1;
+@media (prefers-reduced-motion: reduce) {
+	.indicator, .indicator::before { transition: none; }
 }

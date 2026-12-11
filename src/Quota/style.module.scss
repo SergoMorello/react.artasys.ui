@@ -1,0 +1,105 @@
+.quota {
+	box-sizing: border-box;
+	min-inline-size: 0;
+	padding: 20px;
+	border: 1px solid var(--arta-quota-border, var(--arta-ui-border));
+	border-radius: 16px;
+	background: var(--arta-ui-surface);
+	color: var(--arta-quota-muted, var(--arta-ui-muted));
+}
+
+.header, .numbers, .details {
+	display: flex;
+	flex-wrap: wrap;
+}
+
+.header {
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	margin-block-end: 18px;
+}
+
+.title, .numbers strong {
+	color: var(--arta-quota-text, var(--arta-ui-text));
+}
+
+.title {
+	margin: 0;
+	font-size: 16px;
+	font-weight: 700;
+}
+
+.header .percentage {
+	box-sizing: border-box;
+	min-block-size: 23px;
+	padding: 3px 8px;
+	border-radius: 6px;
+	background: var(--arta-quota-badge-surface, var(--arta-ui-soft));
+	color: var(--arta-quota-badge-text, var(--arta-ui-accent));
+	font-size: 10px;
+	font-weight: 700;
+	line-height: 1.4;
+}
+
+.numbers {
+	align-items: baseline;
+	gap: 6px;
+	margin-block-end: 12px;
+	font-size: 13px;
+}
+
+.numbers strong {
+	font-size: 24px;
+	line-height: 1.2;
+}
+
+.track {
+	block-size: 10px;
+	overflow: hidden;
+	border-radius: 999px;
+	background: var(--arta-quota-track, var(--arta-ui-soft));
+}
+
+.fill {
+	block-size: 100%;
+	border-radius: inherit;
+	background: var(--arta-quota-fill, var(--arta-ui-accent));
+}
+
+.details {
+	justify-content: space-between;
+	gap: 6px 12px;
+	margin-block-start: 12px;
+	font-size: 12px;
+}
+
+.details strong {
+	color: var(--arta-quota-detail-text, var(--arta-ui-text));
+}
+
+.note {
+	margin: 12px 0 0;
+	color: var(--arta-quota-note, var(--arta-ui-muted));
+	font-size: 12px;
+	line-height: 1.55;
+	overflow-wrap: anywhere;
+}
+
+.compact {
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+}
+
+.compact .header { margin-block-end: 12px; }
+.compact .title { font-size: 13px; }
+
+@media (max-width: 600px) {
+	.quota:not(.compact) { padding: 16px; }
+	.numbers strong { font-size: 21px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.fill { transition: inline-size .35s ease; }
+}

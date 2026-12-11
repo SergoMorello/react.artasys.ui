@@ -1,57 +1,47 @@
-import { useEffect, useState } from "react";
-import File,{
-	TFileData
-} from "../File";
-import styles from "./style.module.css";
+import { useEffect, useState } from 'react';
+import { File, type TFileData } from '../File/File';
+import { UploadImagesItem, type TImageData, type UploadImagesItemProps } from './UploadImagesItem';
+import styles from './style.module.scss';
 
-import Image,{
-	TImageData,
-	IImage
-} from "./Image";
-
-export interface IUploadImages {
+export interface UploadImagesProps {
+	/** Called for each new image once it is added: upload it and report with `setWait` / `setId`. */
 	onChange?: (data: TImageData) => void;
-	onChangeArray?: (data: IImage[]) => void;
+	onChangeArray?: (data: UploadImagesItemProps[]) => void;
 	onClick?: (data: TImageData) => void;
 	imagesArray?: TImageData[];
-};
+}
 
-const UploadImages = ({imagesArray, onChange, onChangeArray, onClick}: IUploadImages) => {
-	const [images, setImages] = useState<IImage[]>([]);
+/** @deprecated Use UploadImagesProps. */
+export type IUploadImages = UploadImagesProps;
+
+export const UploadImages = ({ imagesArray, onChange, onChangeArray, onClick }: UploadImagesProps) => {
+	const [images, setImages] = useState<UploadImagesItemProps[]>([]);
 
 	const handleChange = (image: TFileData) => {
-		setImages((images) => [...images, {...image}]);
+		setImages((images) => [...images, { ...image }]);
 	};
 
-	const handleChangeId = (image: IImage) => {
-		return (id: string | number) => {
-			setImages((images) => images.map((currentImage) => {
-				if (image === currentImage) {
-					currentImage.id = id;
-				}
-				return currentImage;
-			}));
-		}
+	// Mutates in place: the item keeps the `setId` from its first render, so the object must stay the same
+	const handleChangeId = (image: UploadImagesItemProps) => (id: string | number) => {
+		image.id = id;
+		setImages((images) => [...images]);
 	};
 
-	const handleRemove = (image: IImage) => {
-		return () => setImages((images) => images.filter((currentImage) => currentImage !== image));
+	const handleRemove = (image: UploadImagesItemProps) => () => {
+		setImages((images) => images.filter((current) => current !== image));
 	};
 
 	useEffect(() => {
-		if (typeof onChangeArray !== 'function') return;
-		onChangeArray(images);
+		onChangeArray?.(images);
 	}, [images]);
 
 	useEffect(() => {
-		if (!imagesArray) return;
-		setImages(imagesArray);
+		if (imagesArray) setImages(imagesArray);
 	}, [imagesArray]);
-	
-	return(<div className={styles['container']}>
-		{images.map((image, index) => <Image key={(image.name + index)} {...image} onChange={onChange} onClick={onClick} onRemove={handleRemove(image)} onId={handleChangeId(image)}/>)}
-		<File onChange={handleChange} accept={['image/png']} className={styles['new']} multiple/>
-	</div>);
-};
 
-export default UploadImages;
+	return <div className={styles.container}>
+		{images.map((image, index) => <UploadImagesItem key={image.name + index} {...image} onChange={onChange} onClick={onClick}
+			onRemove={handleRemove(image)} onId={handleChangeId(image)} />)}
+		<File onChange={handleChange} accept={['image/png']} className={styles.new} aria-label="Добавить изображение" multiple />
+	</div>;
+};

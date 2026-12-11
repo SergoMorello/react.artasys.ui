@@ -1,65 +1,19 @@
-import type { StorybookConfig } from "@storybook/react-webpack5";
+import type { StorybookConfig } from '@storybook/react-vite';
+import type { PluginOption } from 'vite';
+
+/** Plugins that shape the npm package (type declarations, per-module CSS imports) have no place in Storybook. */
+const LIBRARY_ONLY = ['vite:dts', 'arta-ui:module-headers'];
+const withoutLibraryPlugins = (plugins: PluginOption[] = []): PluginOption[] => plugins.flat(Infinity as 1)
+	.filter((plugin) => !(plugin && typeof plugin === 'object' && 'name' in plugin && LIBRARY_ONLY.includes(plugin.name)));
 
 const config: StorybookConfig = {
-  stories: ["../stories/**/*.mdx", "../stories/**/*.stories.@(js|jsx|mjs|ts|tsx)"],
-  addons: [
-    "@storybook/addon-webpack5-compiler-swc",
-    "@storybook/addon-onboarding",
-    "@storybook/addon-essentials",
-    "@chromatic-com/storybook",
-    "@storybook/addon-interactions",
-  ],
-  framework: {
-    name: "@storybook/react-webpack5",
-    options: {},
-  },
-  webpackFinal: async (config) => {
-    config!.module!.rules!.push({
-      test: /\.(ts|tsx)$/,
-      use: [
-        {
-          loader: require.resolve('babel-loader'),
-          options: {
-            presets: [
-              [
-                '@babel/preset-react',
-                {
-                  runtime: 'automatic', // Поддержка react-jsx
-                },
-              ],
-              '@babel/preset-typescript',
-            ],
-          },
-        },
-      ],
-    });
-
-	config!.module!.rules!.push({
-		test: /\.s[ac]ss$/i,
-		use: [
-			'style-loader',
-			'css-loader',
-			'sass-loader',
-			{
-				loader: 'postcss-loader',
-				options: {
-					postcssOptions: {
-						plugins: [
-							[
-								"autoprefixer",
-								{
-									// Options
-								},
-							],
-						],
-					},
-				}
-			}
-		]
-	  });
-
-    config!.resolve!.extensions!.push('.ts', '.tsx', '.css', '.scss');
-    return config;
-  },
+	stories: ['../stories/**/*.mdx', '../stories/**/*.stories.@(ts|tsx)'],
+	addons: ['@storybook/addon-docs'],
+	framework: {
+		name: '@storybook/react-vite',
+		options: {},
+	},
+	viteFinal: (config) => ({ ...config, plugins: withoutLibraryPlugins(config.plugins) }),
 };
+
 export default config;

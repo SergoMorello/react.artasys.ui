@@ -1,30 +1,53 @@
+/* Hidden but still focusable: the label around it opens the dialog */
+.input {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	opacity: 0;
+	clip-path: inset(50%);
+}
+
 .file-btn {
-    display: flex;
-    align-items: center;
-    box-shadow: inset 0 0 0 2px var(--brand-primary);
-    color: var(--brand-primary);
-    font-size: 1rem;
-    border-radius: 8px;
-    min-width: 80px;
-    width: max-content;
-    min-height: 20px;
-    margin: 0 auto;
-    padding: 16px 36px;
-    max-height: 50px;
-    cursor: pointer;
-    transition: box-shadow .2s;
-        &:hover {
-            box-shadow: inset 0 0 0 3px var(--brand-primary);
-        }
+	--file-color: var(--brand-primary, var(--arta-ui-accent));
+	display: flex;
+	align-items: center;
+	inline-size: max-content;
+	min-inline-size: 80px;
+	min-block-size: 20px;
+	max-block-size: 50px;
+	margin: 0 auto;
+	padding: 16px 36px;
+	border-radius: 8px;
+	box-shadow: inset 0 0 0 2px var(--file-color);
+	color: var(--file-color);
+	font-size: 1rem;
+	cursor: pointer;
+	transition: box-shadow .2s;
+
+	&:hover { box-shadow: inset 0 0 0 3px var(--file-color); }
+}
+
+.input:focus-visible + .file-btn {
+	outline: 2px solid var(--arta-ui-focus);
+	outline-offset: 2px;
+}
+
+.input:disabled + .file-btn {
+	cursor: not-allowed;
+	opacity: .58;
 }
 
 .icon::after {
-    content: '';
-    display: inline-block;
-    width: 20px;
-    height: 20px;
-    margin-left: 10px;
-    mask-repeat: no-repeat;
-    mask-position: center;
-    background-color: var(--brand-primary);
+	content: '';
+	display: inline-block;
+	inline-size: 20px;
+	block-size: 20px;
+	margin-inline-start: 10px;
+	mask-repeat: no-repeat;
+	mask-position: center;
+	background-color: var(--file-color);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.file-btn { transition: none; }
 }

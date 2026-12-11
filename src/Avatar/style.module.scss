@@ -1,0 +1,18 @@
+.avatar {
+	display: inline-grid;
+	place-items: center;
+	overflow: hidden;
+	flex: 0 0 var(--arta-avatar-size, 38px);
+	inline-size: var(--arta-avatar-size, 38px);
+	block-size: var(--arta-avatar-size, 38px);
+	border-radius: var(--arta-avatar-radius, 50%);
+	background: var(--arta-ui-soft);
+	color: var(--arta-ui-accent);
+	font-size: var(--arta-avatar-font-size, .8125em);
+	font-weight: 750;
+}
+
+.large {
+	--arta-avatar-size: 56px;
+	--arta-avatar-font-size: 1em;
+}

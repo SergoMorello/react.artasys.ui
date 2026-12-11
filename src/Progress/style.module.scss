@@ -1,0 +1,58 @@
+.container {
+	--size: 150px;
+	--track: var(--neutral-150, var(--arta-ui-soft, #eaf3fb));
+	--fill: var(--brand-accent-primary, var(--arta-ui-accent, #1f6fa6));
+	position: relative;
+	box-sizing: content-box !important;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	inline-size: 100%;
+	min-inline-size: var(--size);
+	max-inline-size: var(--size);
+	padding: 5px 0;
+	border-radius: 2px;
+	aspect-ratio: 10 / 1;
+	overflow: hidden;
+
+	&::before {
+		content: "";
+		position: absolute;
+		display: block;
+		inline-size: 100%;
+		block-size: 100%;
+		background: linear-gradient(to right, var(--fill) var(--progress), var(--track) 0);
+	}
+
+	&::after {
+		content: attr(data-progress) '%';
+		z-index: 1;
+		font-size: 1.5em;
+		color: var(--neutral-900-text, var(--arta-ui-text));
+		mix-blend-mode: darken;
+	}
+
+	&.radius {
+		padding: unset;
+		border-radius: 50%;
+		aspect-ratio: 1 / 1;
+
+		&::before {
+			--border-width: clamp(0.2em, 10%, 0.5em);
+			border-radius: 50%;
+			aspect-ratio: 1 / 1;
+			mask: radial-gradient(
+				farthest-side,
+				transparent calc(100% - var(--border-width) - 0.5px),
+				#000 calc(100% - var(--border-width) + 0.5px)
+			);
+			background: conic-gradient(var(--fill) var(--progress), var(--track) 0deg);
+		}
+
+		&::after { mix-blend-mode: unset; }
+	}
+
+	&.small { --size: 30px; font-size: .6em; }
+	&.middle { --size: 60px; font-size: .7em; }
+	&.large { --size: 120px; }
+}

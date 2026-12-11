@@ -1,0 +1,95 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createElement as h } from 'react';
+import { NativeSelect } from '../src/NativeSelect/NativeSelect';
+import { Tabs } from '../src/Tabs/Tabs';
+import { Input } from '../src/Input/Input';
+import { ByteSizeInput } from '../src/ByteSizeInput/ByteSizeInput';
+import { normalizeAmount } from '../src/Input/amount';
+import { samePhone } from '../src/Input/phone';
+
+jest.mock('../src/NativeSelect/style.module.scss', () => ({}));
+jest.mock('../src/Field/style.module.scss', () => ({}));
+jest.mock('../src/Tabs/style.module.scss', () => ({}));
+jest.mock('../src/Input/input.module.scss', () => ({}));
+jest.mock('../src/ByteSizeInput/style.module.scss', () => ({}));
+
+test('renders a native select with the selected option and accessible feedback', () => {
+	const html = renderToStaticMarkup(h(NativeSelect, {
+		id: 'role', label: 'Role', note: 'Scope', error: 'Choose a role', name: 'role', defaultValue: 'member', fieldClassName: 'app-field',
+	}, h(NativeSelect.Option, { value: 'member' }, 'Member')));
+
+	expect(html).toMatch(/^<div class="[^"]*app-field">/);
+	expect(html).toContain('<label for="role">Role</label>');
+	expect(html).toContain('aria-describedby="role-error role-note"');
+	expect(html).toContain('<option value="member" selected="">Member</option>');
+});
+
+test('uses the most specific path for link tabs and mounts only the active panel by default', () => {
+	const pageTabs = renderToStaticMarkup(h(Tabs, {
+		label: 'Files',
+		path: '/files/archive?sort=new',
+		tabs: [{ href: '/files', label: 'Files' }, { href: '/files/archive', label: 'Archive' }],
+	}));
+	expect(pageTabs).toMatch(/href="\/files\/archive"[^>]*aria-current="page"/);
+	expect(pageTabs.match(/aria-current/g)).toHaveLength(1);
+
+	const panelTabs = renderToStaticMarkup(h(Tabs, {
+		label: 'Settings',
+		value: 'access',
+		tabs: [
+			{ id: 'profile', label: 'Profile', content: 'Profile panel' },
+			{ id: 'access', label: 'Access', content: 'Access panel' },
+		],
+	}));
+	expect(panelTabs).toContain('Access panel');
+	expect(panelTabs).not.toContain('Profile panel');
+	expect(panelTabs).toContain('aria-selected="true"');
+});
+
+test('formats money and regional phones on the server', () => {
+	const money = renderToStaticMarkup(h(Input, { type: 'money', defaultValue: '1234567,50' }));
+	expect(money).toContain('inputMode="decimal"');
+	expect(money).toContain('value="1 234 567,50"');
+	expect(normalizeAmount('1 234 567,50')).toBe('1234567.50');
+
+	const ru = renderToStaticMarkup(h(Input, { type: 'tel', phoneRegion: 'RU', defaultValue: '89001234567' }));
+	const us = renderToStaticMarkup(h(Input, { type: 'tel', phoneRegion: 'US', value: '2025550123', readOnly: true }));
+	const eu = renderToStaticMarkup(h(Input, { type: 'tel', phoneRegion: 'EU', defaultValue: '+491234567' }));
+	expect(ru).toContain('value="+7 (900)-123-45-67"');
+	expect(us).toContain('value="+1 (202) 555-0123"');
+	expect(eu).toContain('value="+491234567"');
+	expect(samePhone('+1 (202) 555-0123', '+12025550123')).toBe(true);
+});
+
+test('uses a native textarea with row limits and field feedback', () => {
+	const html = renderToStaticMarkup(h(Input, {
+		textarea: true, rows: 3, maxRows: 7, htmlFor: 'message', name: 'message',
+		label: 'Message', note: 'Help', error: 'Enter a message', defaultValue: 'Draft',
+	}));
+
+	expect(html).toContain('<label for="message">Message</label>');
+	expect(html).toMatch(/<textarea[^>]*rows="3"/);
+	expect(html).toContain('--textarea-min-rows:3;--textarea-max-rows:7');
+	expect(html).toContain('aria-describedby="message-error message-note"');
+	expect(html).toContain('>Draft</textarea>');
+	expect(html).not.toContain('textarea="');
+});
+
+test('puts an icon before a single-line control and none before a textarea', () => {
+	const search = renderToStaticMarkup(h(Input, { type: 'search', 'aria-label': 'Search', icon: h('svg', { id: 'search-icon' }) }));
+	expect(search).toMatch(/<span aria-hidden="true"><svg id="search-icon"><\/svg><\/span><input[^>]*type="search"/);
+
+	const area = renderToStaticMarkup(h(Input, { textarea: true, icon: h('svg', { id: 'area-icon' }) }));
+	expect(area).not.toContain('area-icon');
+	expect(area).not.toContain('icon=');
+});
+
+test('gives the byte size field, its input and its unit select the app classes', () => {
+	const html = renderToStaticMarkup(h(ByteSizeInput, {
+		value: 1024, onValueChange: () => {}, unitLabel: 'Unit', defaultUnit: 'KB',
+		fieldClassName: 'app-field', className: 'app-input', selectClassName: 'app-select',
+	}));
+	expect(html).toMatch(/^<div class="[^"]*app-field">/);
+	expect(html).toMatch(/<input[^>]*class="[^"]*app-input"[^>]*value="1"/);
+	expect(html).toMatch(/<select class="[^"]*app-select"/);
+});

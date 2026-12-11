@@ -1,45 +1,31 @@
-import { FormHTMLAttributes, ReactNode, FormEvent, useMemo } from 'react';
+import type { FormEvent, FormHTMLAttributes, ReactNode } from 'react';
+import { Spinner } from '../Spinner/Spinner';
+import { Progress } from '../Progress/Progress';
+import { cx } from '../helpers';
+import type { UIComponent } from '../ui-types';
 import styles from './style.module.scss';
 
-import Spinner,{
-	type SpinnerProps
-} from '../Spinner';
-import Progress from '../Progress';
-import { UIComponent } from '../ui-types';
-
-export interface IForm extends UIComponent<FormHTMLAttributes<HTMLFormElement>> {
+export interface FormProps extends UIComponent<FormHTMLAttributes<HTMLFormElement>> {
 	children: ReactNode;
+	/** Covers the form with a spinner, or with `progress` when it is a number. */
 	wait?: boolean;
 	progress?: number;
 	progressRadius?: boolean;
 }
 
-const Form = ({children, wait, progress, progressRadius = true, className, onSubmit, ...props}: IForm) => {
+/** @deprecated Use FormProps. */
+export type IForm = FormProps;
 
-	const submit = (e: FormEvent<HTMLFormElement>) => {
-		e.preventDefault();
-		if (typeof onSubmit === 'function') {
-			onSubmit(e);
-		}
-	};
-
-	const classNames = useMemo(() => {
-		const array = [styles['container']];
-		if (wait) array.push(styles['wait']);
-		if (className) array.push(className);
-		return array.join(' ');
-	}, []);
-
-	return(<form
-		{...props}
-		onSubmit={submit}
-		className={classNames}
-	>
+/** Form that never reloads the page on submit. */
+export const Form = ({ children, wait, progress, progressRadius = true, className, onSubmit, brand: _brand, ...props }: FormProps) => (
+	<form aria-busy={wait || undefined} {...props} className={cx(styles.container, wait && styles.wait, className)}
+		onSubmit={(event: FormEvent<HTMLFormElement>) => {
+			event.preventDefault();
+			onSubmit?.(event);
+		}}>
 		{children}
-		<div className={styles['wait-indicator']}>
-			{typeof progress === 'number' ? <Progress radius={progressRadius} value={progress}/> : <Spinner/>}
+		<div className={styles['wait-indicator']} aria-hidden={!wait}>
+			{typeof progress === 'number' ? <Progress radius={progressRadius} value={progress} /> : <Spinner />}
 		</div>
-	</form>);
-};
-
-export default Form;
+	</form>
+);

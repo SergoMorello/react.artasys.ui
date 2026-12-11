@@ -1,75 +1,54 @@
-import { useMemo, type ButtonHTMLAttributes, type HTMLAttributes } from "react";
-import styles from "./style.module.scss";
-import Loading from "../Loading";
+import { forwardRef, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react';
+import { Loading } from '../Loading/Loading';
+import { cx } from '../helpers';
+import styles from './style.module.scss';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+	/** Shows a loader and disables the button. */
 	wait?: boolean;
+	/** Same as `wait`. */
+	loading?: boolean;
+	/** A bare `<button>` without the library styles and wrapper. */
+	unstyled?: boolean;
 	classNameContainer?: string;
-	styleContainer?: HTMLAttributes<HTMLDivElement>['style'];
-	variant?: 'primary' | 'light' | 'secondary' | 'secondary-light' | 'tertiary' ;
+	styleContainer?: CSSProperties;
+	variant?: 'primary' | 'light' | 'secondary' | 'secondary-light' | 'tertiary' | 'danger';
 	size?: 'normal' | 'small' | 'large';
 	icon?: 'left' | 'right' | 'only' | 'no';
-	children?: React.ReactNode;
+	children?: ReactNode;
 }
 
-const Button = ({
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(({
 	children,
 	className,
 	classNameContainer,
 	styleContainer,
-	wait = false,
+	loading,
+	unstyled,
+	wait = loading ?? false,
 	variant,
 	size = 'normal',
 	icon,
 	...props
-}: ButtonProps) => {
+}, ref) => {
+	const busy = {
+		disabled: props.disabled || wait,
+		'aria-busy': props['aria-busy'] ?? (wait ? true : undefined),
+	};
 
-	const classNames = useMemo(() => {
-		const array = ['ui-button-container'];
-	
-		array.push(styles['container']);
-		if (classNameContainer) {
-			array.push(classNameContainer);
-		}
+	if (unstyled) {
+		return <button {...props} {...busy} ref={ref} className={className}>{children}</button>;
+	}
 
-		return array.join(' ');
-	}, [classNameContainer]);
+	return <div className={cx('ui-button-container', styles.container, classNameContainer)} style={styleContainer}>
+		<button {...props} {...busy} ref={ref} className={cx(styles.btn, variant && styles[`btn-${variant}`],
+			size && styles[`${size}-btn`], icon && !wait && styles[`icon-${icon}`], className)}>
+			{wait ? <span className={styles.loadingLabel}>{children}</span> : children}
+		</button>
+		{wait && <div aria-hidden="true" className={cx('ui-button-spinner', styles['wait-indicator'], styles.active)}>
+			<Loading color={variant === 'danger' ? 'primary' : variant} />
+		</div>}
+	</div>;
+});
 
-	const buttonClassNames = useMemo(() => {
-		const array = [styles['btn']];
-
-		if (variant) {
-			array.push(styles[`btn-${variant}`]);
-		}
-
-		if (size) {
-			array.push(styles[`${size}-btn`]);
-		}
-
-		if (icon && !wait) {
-			array.push(styles[`icon-${icon}`]);
-		}
-
-		if (className) {
-			array.push(className);
-		}
-
-		return array.join(' ');
-	}, [variant, size, icon, wait, className]);
-
-	return(
-		<div
-			className={classNames}
-			style={styleContainer}
-		>
-			<button {...props} className={buttonClassNames}>{!wait && children}</button>
-			{wait && (
-				<div className={'ui-button-spinner ' + styles['wait-indicator'] + (wait ? ' ' + styles['active'] : '')}>
-					<Loading color={variant}/>
-				</div>
-			)}
-		</div>
-	)
-};
-
-export default Button;
+Button.displayName = 'Button';

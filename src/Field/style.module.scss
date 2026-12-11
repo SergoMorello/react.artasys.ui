@@ -1,0 +1,25 @@
+.field { display: grid; gap: var(--arta-ui-field-gap, 6px); min-inline-size: 0; }
+.full { inline-size: 100%; grid-column: 1 / -1; }
+.label { color: var(--arta-ui-label, var(--arta-ui-text)); font-size: var(--arta-ui-label-size, 1em); font-weight: 700; }
+.note { color: var(--arta-ui-muted); font-size: var(--arta-ui-note-size, .85em); }
+.error { color: var(--arta-ui-danger); font-size: var(--arta-ui-note-size, .85em); }
+.control {
+	box-sizing: border-box;
+	min-inline-size: 0;
+	inline-size: 100%;
+	min-block-size: 44px;
+	padding: var(--arta-ui-control-padding-block, 9px) 12px;
+	border: 1px solid var(--arta-ui-border);
+	border-radius: var(--arta-ui-radius);
+	background-color: var(--arta-ui-surface);
+	color: var(--arta-ui-text);
+	font: inherit;
+}
+.control:disabled { opacity: .65; }
+.control:focus-visible { outline: 2px solid var(--arta-ui-focus); outline-offset: 2px; }
+.control[aria-invalid="true"] { border-color: var(--arta-ui-danger); }
+
+/* Number fields without the spin buttons: the value is typed, and the arrows crowd a narrow field. */
+.control[type="number"] { appearance: textfield; -moz-appearance: textfield; }
+.control[type="number"]::-webkit-inner-spin-button,
+.control[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; appearance: none; margin: 0; }

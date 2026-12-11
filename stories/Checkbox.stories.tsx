@@ -1,5 +1,5 @@
-import { Meta, StoryFn } from '@storybook/react';
-import Checkbox, { ICheckbox } from '../src/Checkbox/Checkbox';
+import type { Meta, StoryFn } from '@storybook/react-vite';
+import { Checkbox, type CheckboxProps } from '../src';
 
 export default {
   title: 'UI/Checkbox',
@@ -9,7 +9,7 @@ export default {
   },
 } as Meta;
 
-const Template: StoryFn<ICheckbox> = (args) => <Checkbox {...args} />;
+const Template: StoryFn<CheckboxProps> = (args) => <Checkbox {...args} />;
 
 export const Primary = Template.bind({});
 Primary.args = {

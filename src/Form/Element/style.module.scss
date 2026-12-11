@@ -1,37 +1,23 @@
-/* Input */
-
 .container {
-	display: flex;
-    align-items: center;
-	width: 100%;
 	position: relative;
-	font-family: Helvetica;
 	z-index: 0;
+	display: flex;
+	align-items: center;
+	inline-size: 100%;
+	font-family: Helvetica;
 
-	.loading-container {
-		position: absolute;
-		left: 16px;
-	}
-
-	&.hidden {
-		border: 0;
-	}
-
-	&.disabled {
-		background-color: var(--neutral-200);
-	}
+	&.hidden { border: 0; }
+	&.disabled { background-color: var(--neutral-200, var(--arta-ui-soft)); }
 
 	&.error {
-		border-color: var(--error-primary);
-		color: var(--error-primary);
+		border-color: var(--error-primary, var(--arta-ui-danger));
+		color: var(--error-primary, var(--arta-ui-danger));
 
-		.placeholder {
-			color: var(--error-primary);
-		}
+		.placeholder { color: var(--error-primary, var(--arta-ui-danger)); }
 	}
 
 	&.border > .element {
-		border: 1px solid var(--brand-300-primary);
+		border: 1px solid var(--brand-300-primary, var(--arta-ui-border));
 		border-radius: 6px;
 	}
 
@@ -40,112 +26,35 @@
 		flex-direction: row;
 		align-self: stretch;
 		align-items: center;
-		width: 100%;
-		// border: 1px solid var(--brand-300-primary);
-		// border-radius: 6px;
+		inline-size: 100%;
 		transition: .2s;
-
-		// > input,
-		// > textarea {
-		// 	width: 100%;
-		// 	height: 100%;
-		// 	min-height: 45px;
-		// 	max-height: 500px;
-		// 	margin: 0;
-		// 	padding: 10px;
-		// 	font-size: 20px;
-		// 	box-sizing: border-box;
-		// 	border: none;
-		// 	background-color: transparent;
-		// 	outline: none;
-		// 	resize: none;
-		// 	transition: .2s;
-		// }
-
-		// &:has(> input:disabled),
-		// &:has(> textarea:disabled),
-		// &:has(> input:disabled:hover),
-		// &:has(> textarea:disabled:hover) {
-		// 	background-color: light-dark(rgba(239, 239, 239, 0.3), rgba(59, 59, 59, 0.3));
-		// 	color: light-dark(rgb(84, 84, 84), rgb(170, 170, 170));
-		// 	border-color: rgba(118, 118, 118, 0.3);
-		// 	box-shadow: inset 0 0 0 1px rgba(118, 118, 118, 0.3);
-		// }
-
-		// // > input:disabled,
-		// // > textarea:disabled,
-		// // > input:disabled:hover,
-		// // > textarea:disabled:hover {
-		// // 	background-color: light-dark(rgba(239, 239, 239, 0.3), rgba(59, 59, 59, 0.3));
-		// // 	color: light-dark(rgb(84, 84, 84), rgb(170, 170, 170));
-		// // 	border-color: rgba(118, 118, 118, 0.3);
-		// // 	box-shadow:inset 0 0 0 1px rgba(118, 118, 118, 0.3);
-		// // }
-
-		// > input:-webkit-autofill,
-		// > input:-webkit-autofill:hover, 
-		// > input:-webkit-autofill:focus, 
-		// > input:-webkit-autofill:active{
-		// 	-webkit-background-clip: text;
-		// }
-
-		// &:has(> input:focus),
-		// &:has(> input:hover) {
-		// 	outline: none;
-		// 	box-shadow: inset 0 0 0 1px var(--brand-300-primary);
-		// }
-
-		// > input:focus,
-		// > input:hover {
-		// 	outline: none;
-		// 	box-shadow: inset 0 0 0 1px var(--brand-300-primary);
-		// }
 
 		> .placeholder {
 			position: absolute;
+			inset-block-start: 0;
+			z-index: -1;
 			display: flex;
 			justify-content: center;
 			align-items: center;
-			top: 0;
-			margin-left: 16px;
-			height: 100%;
-			color: var(--neutral-400);
+			block-size: 100%;
+			margin-inline-start: 16px;
+			color: var(--neutral-400, var(--arta-ui-muted));
 			font-size: 16px;
-			z-index: -1;
 			user-select: none;
 			transition: transform 0.3s;
 		}
 
-		> textarea ~ .placeholder {
-			max-height: 2em;
-		}
+		> textarea ~ .placeholder { max-block-size: 2em; }
 
 		> .placeholder::before {
 			content: "";
 			position: absolute;
-			display: block;
-			width: 100%;
-			height: 5px;
-			background-color: var(--neutral-white);
 			z-index: -1;
+			display: block;
+			inline-size: 100%;
+			block-size: 5px;
+			background-color: var(--neutral-white, var(--arta-ui-surface));
 		}
-
-		// > input:required ~ .placeholder::after {
-		// 	content: "*";
-		// }
-
-		// /* Date */
-		// > input[type="date"]::-webkit-calendar-picker-indicator {
-		// 	cursor: pointer;
-		// 	border-radius: 4px;
-		// 	margin-right: 2px;
-		// 	opacity: 0.7;
-		// 	filter: invert(0.8);
-		// }
-
-		// > input[type="date"]::-webkit-calendar-picker-indicator:hover {
-		// 	opacity: 1
-		// }
 
 		> input[type="date"] ~ .placeholder,
 		> input:focus ~ .placeholder,
@@ -153,8 +62,12 @@
 		> input:not([value=""]) ~ .placeholder,
 		> textarea:not(:empty) ~ .placeholder,
 		> input:not(:empty) ~ .placeholder {
-			transform: translate(-10%, -50%) scale(0.8);
 			z-index: 0;
+			transform: translate(-10%, -50%) scale(0.8);
 		}
 	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.container .element, .container .element > .placeholder { transition: none; }
 }

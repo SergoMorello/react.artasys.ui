@@ -1,5 +1,5 @@
-import { Meta, StoryFn } from '@storybook/react';
-import Form, { IForm } from '../../src/Form/Form';
+import type { Meta, StoryFn } from '@storybook/react-vite';
+import { Form, type FormProps } from '../../src';
 
 export default {
   title: 'UI/Form',
@@ -9,7 +9,7 @@ export default {
   },
 } as Meta;
 
-const Template: StoryFn<IForm> = (args) => <Form {...args} />;
+const Template: StoryFn<FormProps> = (args) => <Form {...args} />;
 
 export const Primary = Template.bind({});
 Primary.args = {

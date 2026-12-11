@@ -1,0 +1,77 @@
+.rail {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 9px;
+	margin-block-end: 20px;
+}
+.tab {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-block-size: 44px;
+	padding: 8px 14px;
+	border: 1px solid var(--arta-ui-tab-border, var(--arta-ui-border));
+	border-radius: var(--arta-ui-radius);
+	color: var(--arta-ui-tab-text, var(--arta-ui-muted));
+	background: var(--arta-ui-tab-surface, var(--arta-ui-surface));
+	font: inherit;
+	font-size: .875em;
+	text-decoration: none;
+	cursor: pointer;
+}
+.tab:hover {
+	background: var(--arta-ui-tab-hover-surface, var(--arta-ui-soft));
+	border-color: var(--arta-ui-tab-hover-border, var(--arta-ui-accent));
+	color: var(--arta-ui-tab-hover-text, var(--arta-ui-text));
+}
+.tab:is([aria-current], [aria-selected="true"]) {
+	background: var(--arta-ui-tab-active-surface, var(--arta-ui-soft));
+	border-color: var(--arta-ui-tab-active-border, var(--arta-ui-accent));
+	color: var(--arta-ui-tab-active-text, var(--arta-ui-text));
+}
+.tab:focus-visible, .panel:focus-visible { outline: 2px solid var(--arta-ui-focus); outline-offset: -2px; }
+.nested {
+	flex-wrap: nowrap;
+	gap: 4px;
+	overflow-x: auto;
+	overscroll-behavior-inline: contain;
+	box-shadow: inset 0 -1px 0 var(--arta-ui-border);
+}
+.nested .tab {
+	position: relative;
+	flex: 0 0 auto;
+	white-space: nowrap;
+	border: 0;
+	border-radius: var(--arta-ui-radius) var(--arta-ui-radius) 0 0;
+	background: transparent;
+}
+.nested .tab:hover {
+	background: var(--arta-ui-tab-hover-surface, var(--arta-ui-soft));
+}
+.nested .tab:is([aria-current], [aria-selected="true"]) {
+	background: transparent;
+}
+.nested .tab::after {
+	content: '';
+	position: absolute;
+	inset-inline: 10px;
+	inset-block-end: 0;
+	block-size: 2px;
+	border-radius: 2px 2px 0 0;
+	background: var(--arta-ui-tab-active-border, var(--arta-ui-accent));
+	transform: scaleX(0);
+}
+.nested .tab:is([aria-current], [aria-selected="true"])::after {
+	transform: scaleX(1);
+}
+.panels, .panel { min-inline-size: 0; }
+.panel[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+	.nested .tab::after { transition: transform 150ms ease; }
+	.tab { transition: color 150ms, background-color 150ms, border-color 150ms; }
+	.panels > .panel:not([hidden]) { animation: reveal 180ms ease-out; }
+}
+@keyframes reveal {
+	from { opacity: .85; transform: translateY(3px); }
+}

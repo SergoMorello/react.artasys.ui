@@ -1,0 +1,89 @@
+.pagination, .pages {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	min-inline-size: 0;
+}
+
+.pagination {
+	justify-content: space-between;
+	gap: 14px 20px;
+}
+
+.summary {
+	color: var(--arta-pagination-summary, var(--arta-ui-muted));
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+.pages {
+	--item-size: 36px;
+	gap: 6px;
+}
+
+.item, .ellipsis {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	min-inline-size: var(--item-size);
+	block-size: var(--item-size);
+	border-radius: 9px;
+	font-family: inherit;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1;
+	text-decoration: none;
+}
+
+.item {
+	padding-inline: 8px;
+	border: 1px solid var(--arta-pagination-border, var(--arta-ui-border));
+	background: var(--arta-ui-surface);
+	color: var(--arta-pagination-text, var(--arta-ui-muted));
+}
+
+.item[data-kind="page"], .item[data-kind="arrow"] {
+	padding-inline: 3px;
+}
+
+.item[data-kind="arrow"] {
+	font-size: 20px;
+	font-weight: 400;
+}
+
+.ellipsis {
+	min-inline-size: 22px;
+	color: var(--arta-pagination-summary, var(--arta-ui-muted));
+}
+
+a.item:hover {
+	background: var(--arta-pagination-hover-surface, var(--arta-ui-soft));
+	border-color: var(--arta-pagination-hover-border, var(--arta-ui-accent));
+	color: var(--arta-pagination-accent, var(--arta-ui-accent));
+}
+
+.item[aria-current="page"] {
+	background: var(--arta-pagination-accent, var(--arta-ui-accent));
+	border-color: var(--arta-pagination-accent, var(--arta-ui-accent));
+	color: var(--arta-pagination-on-accent, var(--arta-ui-on-primary, #fff));
+}
+
+.item[aria-disabled="true"] {
+	background: var(--arta-pagination-disabled-surface, var(--arta-ui-soft));
+	color: var(--arta-pagination-disabled-text, var(--arta-ui-muted));
+}
+
+.item:focus-visible {
+	outline: 3px solid var(--arta-ui-focus);
+	outline-offset: 2px;
+}
+
+@media (max-width: 630px) {
+	.pages { --item-size: 34px; gap: 5px; }
+	.ellipsis { min-inline-size: var(--item-size); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.item { transition: background-color .18s ease, color .18s ease, border-color .18s ease; }
+}

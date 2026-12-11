@@ -1,0 +1,23 @@
+.banner {
+	position: fixed;
+	z-index: 1000;
+	inset-inline: 0;
+	inset-block-end: max(12px, env(safe-area-inset-bottom));
+	margin-inline: auto;
+	box-sizing: border-box;
+	inline-size: min(1050px, calc(100% - 24px));
+	padding: 16px 20px;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 14px;
+	border: 1px solid var(--arta-ui-border);
+	border-radius: 14px;
+	background: var(--arta-ui-surface);
+	color: var(--arta-ui-text);
+	box-shadow: 0 8px 32px rgb(0 0 0 / 15%);
+}
+.copy { flex: 1 1 24rem; min-inline-size: 0; }
+.copy > div { margin-block-start: 4px; color: var(--arta-ui-muted); }
+.icon { display: grid; place-items: center; inline-size: 40px; block-size: 40px; border-radius: 10px; color: var(--arta-ui-accent); background: var(--arta-ui-soft); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
