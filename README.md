@@ -33,6 +33,7 @@ import { Avatar, Image, Select, Tabs } from 'react-artasys-ui';
 | `Tabs`, `Pagination` | Переключение панелей и навигация. Ссылки по умолчанию используют `<a>`. В Inertia передайте `linkComponent={Link}`, а табам-ссылкам также передайте `path={usePage().url}`. |
 | `FileArea`, `Quota` | Выбор файлов, перетаскивание, ограничения и отображение прогресса. Приложение передаёт состояние загрузки по ключам `getFileUploadKey(file)`, выполняет загрузку, отмену и повтор. `Quota` принимает числа и форматтер приложения. |
 | `CookieConsentBanner` | Управляемый компонент с `open` и обработчиком результата. Приложение закрывает его после решения и сохраняет выбор. |
+| `Provider`, `Modal` | `Provider` оборачивает приложение один раз и уже включает `Modal.Provider` из react-hoc-modal и окно `useConfirmation`. `Modal` — это `react-hoc-modal` без изменений, см. [раздел ниже](#модальные-окна-modal). |
 | `useConfirmation`, `ConfirmationProvider` | Окно подтверждения на react-hoc-modal, см. [раздел ниже](#окно-подтверждения-useconfirmation). |
 | `PageHeader`, `Panel`, `Details` | Заголовок страницы, секция и список свойств. Действия, ссылки и иконки передаются как React-элементы. |
 
@@ -66,23 +67,50 @@ import { Avatar, Image, Select, Tabs } from 'react-artasys-ui';
 
 ## Режимы Select
 
-- `Select.Editable` — поле ввода с результатами поиска, как при назначении роли. Передавайте текст через `value`, а варианты через `options` с полями `value`, `label` и необязательным `content` для отображения имени и email. `onChange(text, option)` получает вариант только при выборе. Для поиска на сервере задайте `filterOptions={false}` и передавайте статус через `emptyMessage`.
-- `Select.Checkbox` — список с флажками, как при редактировании ролей пользователя. Передавайте выбранные идентификаторы через `value` и обновляйте их в `onChange`. У закреплённого варианта задайте `disabled: true` и текст пояснения в `hint`.
+- `Select.Editable` — поле ввода с результатами поиска. Передавайте текст через `value`, а варианты через `options` с полями `value`, `label` и необязательным `content` для отображения имени и email. `onChange(text, option)` получает вариант только при выборе. Для поиска на сервере задайте `filterOptions={false}` и передавайте статус через `emptyMessage`.
+- `Select.Checkbox` — список с флажками для множественного выбора. Передавайте выбранные идентификаторы через `value` и обновляйте их в `onChange`. У закреплённого варианта задайте `disabled: true` и текст пояснения в `hint`.
+
+## Модальные окна Modal
+
+`Modal` реэкспортирует [react-hoc-modal](https://www.npmjs.com/package/react-hoc-modal) целиком: `Modal.withModal`, `Modal.useModal`, `Modal.show(name)`, `Modal.hide(name?)`, `Modal.Footer`, `Modal.Config`, `Modal.ContentScroll`, `Modal.PopupItem` и `<Modal>`. Это тот же объект, поэтому окна, созданные через `react-hoc-modal` напрямую, работают с тем же провайдером. Именованные экспорты (`withModal`, `useModal`, `ModalFooter`…) и типы тоже доступны; `TConfig` экспортируется как `ModalOptions`, `TProvider` — как `ModalProviderProps`.
+
+Пакет `react-hoc-modal` (^0.3.1) нужно установить в приложение. Провайдер окон уже входит в `Provider`, отдельный `Modal.Provider` не нужен (вложенный второй провайдер перехватит `Modal.show`). Параметр `SPA` передаётся в `Modal.Provider`, а `confirmation` — в окно подтверждения.
+
+```tsx
+import { Provider, Modal, Button } from 'react-artasys-ui';
+
+const Profile = () => {
+	const { state, hide } = Modal.useModal<{ email: string }>();
+	return <>
+		<p>{state?.email}</p>
+		<Modal.Footer><Button onClick={hide}>Готово</Button></Modal.Footer>
+	</>;
+};
+
+const ProfileModal = Modal.withModal(Profile, { title: 'Профиль' });
+
+<Provider>
+	<App />
+	<ProfileModal />
+</Provider>;
+
+ProfileModal.setState({ email });
+ProfileModal.show();
+```
 
 ## Окно подтверждения useConfirmation
 
-Хук открывает окно подтверждения на [react-hoc-modal](https://www.npmjs.com/package/react-hoc-modal), без состояния `open` в экране. Пакет `react-hoc-modal` (^0.3.1) нужно установить в приложение. Один раз оберните приложение:
+Хук открывает окно подтверждения на [react-hoc-modal](https://www.npmjs.com/package/react-hoc-modal), без состояния `open` в экране. Окно уже выводит `Provider`, его параметры передаются через `confirmation`:
 
 ```tsx
-import Modal from 'react-hoc-modal';
-import { ConfirmationProvider } from 'react-artasys-ui';
+import { Provider } from 'react-artasys-ui';
 
-<Modal.Provider>
-	<ConfirmationProvider theme="light">
-		<App />
-	</ConfirmationProvider>
-</Modal.Provider>
+<Provider confirmation={{ theme: 'light' }}>
+	<App />
+</Provider>
 ```
+
+Без `Provider` окно выводит `ConfirmationProvider` внутри `Modal.Provider` из react-hoc-modal. Внутри `Provider` он ничего не добавляет и его параметры не применяются.
 
 ```tsx
 const confirmDelete = useConfirmation<{ file: FileItem }>({
@@ -101,19 +129,12 @@ const confirmDelete = useConfirmation<{ file: FileItem }>({
 - `onSubmit({ data, text, dateTime, hide, setWait })` получает данные из `show(data)`. Если вернуть промис, окно показывает загрузку, закрывается после успеха и остаётся открытым при ошибке. Если вернуть `true`, окно ждёт вызова `hide()`. В остальных случаях окно закрывается сразу.
 - `onCancel(data)` вызывается при нажатии отмены, Escape, клике по фону и смахивании вниз. Во время загрузки окно закрыть нельзя.
 - `config(data)` задаёт параметры, которые зависят от `show(data)`. Хук всегда вызывает последние `onSubmit` и `onCancel`, список зависимостей не нужен.
-- `titleSubmit` и `titleCancel` задают подписи кнопок (по умолчанию «Подтвердить» и «Отмена»). На узких экранах окно открывается как нижняя панель, это отключается через `bottomSheet={false}` у `ConfirmationProvider`.
+- `titleSubmit` и `titleCancel` задают подписи кнопок (по умолчанию «Подтвердить» и «Отмена»). На узких экранах окно открывается как нижняя панель, это отключается через `confirmation={{ bottomSheet: false }}` у `Provider`.
 
-## Локальная сборка приложений
-
-`artaid.site` и `files.artasky.net` подключают библиотеку через `file:../react.artasys.ui`. Разместите три репозитория в одном каталоге. Сначала выполните `npm ci && npm run build` в библиотеке, затем выполните `npm ci && npm run build` в нужном приложении. После изменений библиотеки пересоберите её перед сборкой приложения.
+## Разработка
 
 Библиотека и Storybook собираются на Vite. `npm run build` собирает `dist`, `npm run typecheck` проверяет типы, `npm run storybook` запускает Storybook на порту 6006, `npm test` запускает тесты.
 
-## Переход на общую библиотеку
-
-- В `artaid.site` передавайте в `Image` и `Avatar` существующие URL и ThumbHash. Маску телефона можно сохранить в адаптере на базе `Field`. Адреса страниц, авторизация и данные аккаунта остаются в приложении.
-- В `files.artasky.net` адаптер изображения может передать `source.imageUrl(size)` в `source`, `source.thumbhash` в `thumbhash` и собрать `srcSet` из 1x/2x URL. Адаптер аватара извлекает из пользователя URL, ThumbHash и инициалы. Ссылки пагинации передаются как `{ id, label, href, current }`.
-- В `panel.inmsk.net` нативный `Select` принимает `label`, `note`, `error`, `full` и `Select.Option`. Для табов передайте `badge={<NotificationBadge count={count} label={translatedLabel} />}`.
-- Если форма использует прежний кастомный селект с `onChangeSelect`, импортируйте `LegacySelect` и используйте его `LegacySelect.Option` и `LegacySelect.Optgroup`. Обычный `<Select>` использует нативный `HTMLSelectElement` и стандартный `onChange`.
+## Оформление
 
 Стили компонентов используют CSS Modules. Для оформления сайта можно переопределять `--arta-ui-surface`, `--arta-ui-text`, `--arta-ui-muted`, `--arta-ui-border`, `--arta-ui-accent`, `--arta-ui-soft` и `--arta-ui-radius` в контейнере или на `:root`. Для тёмной темы задайте `data-arta-theme="dark"` на контейнере. Размер аватара регулируется через `--arta-avatar-size`, максимальный размер пропорционального изображения — через `--ui-image-max-width` и `--ui-image-max-height`.
