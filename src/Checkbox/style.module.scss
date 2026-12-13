@@ -2,9 +2,11 @@
 	display: flex;
 	flex-direction: row;
 	justify-content: flex-start;
-	align-items: center;
+	align-items: flex-start;
 	gap: 10px;
-	block-size: 100%;
+	inline-size: 100%;
+	font: inherit;
+	line-height: 20px;
 	cursor: pointer;
 	user-select: none;
 }
@@ -22,52 +24,56 @@
 }
 
 .text {
-	color: var(--neutral-500, var(--arta-ui-muted));
+	min-inline-size: 0;
+	color: var(--neutral-700, var(--arta-ui-text, inherit));
 	font-size: 14px;
+	line-height: 20px;
+	overflow-wrap: anywhere;
 }
 
+/* Box and mark are sized in px from one origin so the mark never leaves the box */
 .indicator {
 	--checkbox-color: var(--brand-primary, var(--arta-ui-accent));
 	position: relative;
-	display: flex;
 	flex: none;
-	justify-content: center;
-	align-items: center;
-	inline-size: 20px;
-	block-size: 20px;
-	border-radius: 2px;
-	outline: 1px solid var(--checkbox-color);
-	outline-offset: -1px;
-	aspect-ratio: 1 / 1;
-	transition: .1s;
-
-	&:hover { box-shadow: inset 0 0 0 2px var(--checkbox-color); }
+	box-sizing: border-box;
+	inline-size: 18px;
+	block-size: 18px;
+	margin-block-start: 1px;
+	border: 1.5px solid var(--neutral-400, var(--arta-ui-border));
+	border-radius: 4px;
+	background-color: var(--neutral-white, var(--arta-ui-surface, #fff));
+	transition: border-color .1s, background-color .1s, box-shadow .1s;
 
 	&::before {
 		content: "";
-		inline-size: 35%;
-		block-size: 70%;
-		border: solid var(--neutral-white, #fff);
-		border-width: 0 2px 2px 0;
+		position: absolute;
+		inset: 0;
+		background-color: var(--neutral-white, #fff);
+		-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.2l3 3 6-6.4' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.2l3 3 6-6.4' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
 		opacity: 0;
-		transform: rotate(45deg);
-		transition: scale 0.1s, opacity 0.1s;
+		transform: scale(.6);
+		transition: transform .1s, opacity .1s;
 	}
 }
+
+.container:hover .indicator { border-color: var(--checkbox-color); }
 
 .input[type="radio"] ~ .indicator { border-radius: 50%; }
 
 .input[type="radio"] ~ .indicator::before {
-	inline-size: 70%;
-	block-size: 70%;
-	border-width: 0;
-	border-radius: inherit;
-	transform: unset;
+	inset: 4px;
+	border-radius: 50%;
+	-webkit-mask: none;
+	mask: none;
 }
 
-.input[type="radio"]:checked ~ .indicator { box-shadow: inset 0 0 0 5px var(--checkbox-color); }
-.input[type="checkbox"]:checked ~ .indicator { background-color: var(--checkbox-color); }
-.input:checked ~ .indicator::before { scale: 1; opacity: 1; }
+.input:checked ~ .indicator {
+	border-color: var(--checkbox-color);
+	background-color: var(--checkbox-color);
+}
+.input:checked ~ .indicator::before { opacity: 1; transform: none; }
 
 .input:focus-visible ~ .indicator {
 	outline: 2px solid var(--arta-ui-focus);

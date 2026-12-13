@@ -4,7 +4,6 @@
 	display: flex;
 	align-items: center;
 	inline-size: 100%;
-	font-family: Helvetica;
 
 	&.hidden { border: 0; }
 	&.disabled { background-color: var(--neutral-200, var(--arta-ui-soft)); }

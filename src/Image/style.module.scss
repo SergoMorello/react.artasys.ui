@@ -57,6 +57,12 @@
 	background-size: var(--ui-image-placeholder-fit, contain);
 	pointer-events: none;
 	transition: opacity 320ms ease-out;
+	/* Появляется не сразу: картинка из кэша успевает загрузиться раньше, и thumbhash не мелькает (QUICK_LOAD_MS). */
+	animation: ui-image-placeholder-delay 0s 150ms backwards;
+}
+
+@keyframes ui-image-placeholder-delay {
+	from { opacity: 0; }
 }
 
 .frame[data-image-state="ready"] > .placeholder {

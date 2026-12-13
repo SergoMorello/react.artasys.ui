@@ -12,6 +12,8 @@ export type TFileData = {
 	data: string;
 	/** The whole data URL. */
 	base64?: string | null | ArrayBuffer;
+	/** The picked file itself, for uploads that send it as is (multipart, chunks). */
+	file: globalThis.File;
 };
 
 export interface FileProps extends UIComponent<Omit<HTMLAttributes<HTMLDivElement>, 'onChange'>> {
@@ -37,6 +39,7 @@ const readFile = (file: globalThis.File) => new Promise<TFileData>((resolve, rej
 			mime: prefix.replace('data:', '') as TFileMime,
 			data,
 			base64: result,
+			file,
 		});
 	};
 	reader.onerror = () => reject(reader.error);

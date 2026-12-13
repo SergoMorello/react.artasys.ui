@@ -6,7 +6,6 @@ import type {
 
 export type TUseFormRegisterReturn<TFieldValues extends FieldValues = FieldValues, TFieldName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>> = UseFormRegisterReturn<TFieldName> & {
 	error?: string;
-	formvalue: TFieldValues;
 };
 
 export type TError<TFieldValues extends FieldValues> = {

@@ -4,6 +4,7 @@ import styles from "./style.module.scss";
 import {
 	useForm as useHookForm,
 	UseFormReturn,
+	UseFormProps,
 	RegisterOptions,
 	FieldValues,
 	FieldPath,
@@ -14,11 +15,12 @@ type TuseErrors<TFieldValues extends FieldValues = FieldValues> = UseFormReturn<
 	setErrors: (e: TError<TFieldValues>) => void;
 };
 
-export const useForm = <TFieldValues extends FieldValues = FieldValues>(): TuseErrors<TFieldValues> => {
+export const useForm = <TFieldValues extends FieldValues = FieldValues>(options?: UseFormProps<TFieldValues>): TuseErrors<TFieldValues> => {
 	const [globalError, setGlobalError] = useState<TError<TFieldValues> | null>();
 
 	const form = useHookForm<TFieldValues>({
 		reValidateMode: "onChange",
+		...options,
 	});
 
 	const register = <TFieldName extends FieldPath<TFieldValues>>(
@@ -32,12 +34,10 @@ export const useForm = <TFieldValues extends FieldValues = FieldValues>(): TuseE
 			return inputRegister.onChange(e);
 		};
 		const errors = form?.formState.errors;
-		const formvalue = form.watch(name); 
 
 		return {
 			...inputRegister,
 			onChange,
-			formvalue, 
 			error: errors?.[name]?.message?.toString(),
 		};
 	};

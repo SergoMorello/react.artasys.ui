@@ -29,6 +29,13 @@ const decodePlaceholder = (thumbhash: string | null) => {
 
 const useImageLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
+/**
+ * Картинка, загрузившаяся быстрее, — обычно из кэша браузера — показывается сразу, без thumbhash и
+ * без перехода от него: иначе при каждом открытии страницы готовая картинка мелькала бы размытой.
+ * Столько же ждёт и CSS, прежде чем показать thumbhash (.placeholder).
+ */
+const QUICK_LOAD_MS = 150;
+
 const ImageContent = ({
 	source, thumbhash = null, fallback, className, frameClassName, cover, hidden, onLoad, onError, imageRef, ...props
 }: ImageProps & { imageRef: ForwardedRef<HTMLImageElement> }) => {
@@ -36,6 +43,7 @@ const ImageContent = ({
 	const [faded, setFaded] = useState(false);
 	const placeholder = useMemo(() => decodePlaceholder(thumbhash), [thumbhash]);
 	const image = useRef<HTMLImageElement | null>(null);
+	const mountedAt = useRef(0);
 
 	const attachImage = useCallback((element: HTMLImageElement | null) => {
 		image.current = element;
@@ -44,6 +52,7 @@ const ImageContent = ({
 	}, [imageRef]);
 
 	useImageLayoutEffect(() => {
+		mountedAt.current = performance.now();
 		if (image.current?.complete) {
 			setStatus(image.current.naturalWidth > 0 ? 'ready' : 'error');
 			setFaded(true);
@@ -81,6 +90,7 @@ const ImageContent = ({
 				ref={attachImage}
 				className={className ? `${styles.content} ${className}` : styles.content}
 				onLoad={event => {
+					if (performance.now() - mountedAt.current < QUICK_LOAD_MS) setFaded(true);
 					setStatus('ready');
 					onLoad?.(event);
 				}}

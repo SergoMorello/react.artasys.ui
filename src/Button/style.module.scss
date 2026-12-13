@@ -61,6 +61,13 @@
 	}
 
 	&:disabled { cursor: default; }
+
+	/* Disabled, not busy: faded and without hover/press feedback. A busy button keeps its look under the spinner. */
+	&:disabled:not([aria-busy="true"]) {
+		opacity: .4;
+		box-shadow: none;
+		pointer-events: none;
+	}
 }
 
 /* Icons take the text color in every variant below */
