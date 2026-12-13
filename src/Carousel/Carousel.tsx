@@ -31,6 +31,10 @@ export const Carousel = ({
 	const strip = useRef<HTMLDivElement>(null);
 	const scrolledByUser = useRef(false);
 	const indexRef = useRef(index);
+	/** Slide the strip is scrolling to on its own: scroll events on the way there are not the user's. */
+	const target = useRef<number | null>(null);
+	const targetTimer = useRef<number>();
+	const positioned = useRef(false);
 	const slides = Children.toArray(children);
 	const count = slides.length;
 	const current = count ? Math.min(Math.max(index, 0), count - 1) : 0;
@@ -40,14 +44,36 @@ export const Carousel = ({
 	useEffect(() => {
 		const element = strip.current;
 		if (!element || scrolledByUser.current) return;
-		const left = current * element.offsetWidth;
-		if (Math.abs(element.scrollLeft - left) > 4) element.scrollTo({ left, behavior: 'smooth' });
+		const width = element.offsetWidth;
+		const left = current * width;
+		const first = !positioned.current;
+		if (width) positioned.current = true;
+		if (Math.abs(element.scrollLeft - left) <= 4) return;
+		// The first slide shown (e.g. a viewer opened on photo 3) appears in place, without sliding past the others.
+		const instant = first || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+		target.current = current;
+		window.clearTimeout(targetTimer.current);
+		targetTimer.current = window.setTimeout(() => { target.current = null; }, 1000);
+		element.scrollTo({ left, behavior: instant ? 'instant' : 'smooth' });
 	}, [current]);
+
+	useEffect(() => () => window.clearTimeout(targetTimer.current), []);
+
+	const releaseTarget = useCallback(() => {
+		target.current = null;
+		window.clearTimeout(targetTimer.current);
+	}, []);
 
 	const handleScroll = useCallback(() => {
 		const element = strip.current;
 		if (!element || !element.offsetWidth) return;
-		const next = Math.round(element.scrollLeft / element.offsetWidth);
+		const position = element.scrollLeft / element.offsetWidth;
+		const next = Math.round(position);
+		if (target.current !== null) {
+			// Passing the slides in between must not move the index back: wait until the strip arrives.
+			if (Math.abs(position - target.current) < 0.01) releaseTarget();
+			return;
+		}
 		if (next === indexRef.current) return;
 		scrolledByUser.current = true;
 		onIndexChange(next);
@@ -69,7 +95,8 @@ export const Carousel = ({
 
 	return <div {...props} className={cx(styles.carousel, className)} role="region" aria-roledescription="карусель"
 		aria-label={label} onKeyDown={handleKey}>
-		<div className={styles.strip} ref={strip} onScroll={handleScroll}>
+		<div className={styles.strip} ref={strip} onScroll={handleScroll}
+			onPointerDown={releaseTarget} onWheel={releaseTarget} onTouchStart={releaseTarget}>
 			{count ? slides.map((slide, position) => (
 				<div key={position} className={styles.slide} role="group" aria-roledescription="слайд"
 					aria-label={slideLabel(position, count)} aria-hidden={position !== current || undefined}>
