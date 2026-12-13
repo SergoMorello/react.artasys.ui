@@ -1,0 +1,111 @@
+.footer {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 12px;
+	padding-block: 20px 4px;
+	color: var(--arta-infinite-muted, var(--arta-ui-muted));
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+.footer[data-state="done"] {
+	padding-block-start: 16px;
+}
+
+/* Sits above the end of the list, so the next page is asked for before the last row is reached. */
+.sentinel {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline: 0;
+	block-size: 1px;
+	pointer-events: none;
+}
+
+.progress {
+	display: grid;
+	justify-items: center;
+	gap: 8px;
+	inline-size: min(280px, 100%);
+}
+
+.count {
+	font-variant-numeric: tabular-nums;
+}
+
+.track {
+	position: relative;
+	inline-size: 100%;
+	block-size: 3px;
+	border-radius: 3px;
+	background: var(--arta-infinite-track, var(--arta-ui-border));
+	overflow: hidden;
+}
+
+.bar {
+	position: absolute;
+	inset-block: 0;
+	inset-inline-start: 0;
+	border-radius: inherit;
+	background: var(--arta-infinite-accent, var(--arta-ui-accent));
+	transition: inline-size 320ms ease-out;
+}
+
+/* While the next page comes, the part not seen yet breathes: the bar is about to grow. */
+.footer[data-state="loading"] .track {
+	animation: arta-infinite-wait 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes arta-infinite-wait {
+	from { background: var(--arta-infinite-track, var(--arta-ui-border)); }
+	to { background: var(--arta-infinite-wait, var(--arta-ui-soft)); }
+}
+
+.status:empty {
+	display: none;
+}
+
+.loading {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.error {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 10px 14px;
+	color: var(--arta-infinite-danger, var(--arta-ui-danger));
+	text-align: center;
+}
+
+.next {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: 36px;
+	padding-inline: 16px;
+	border: 1px solid var(--arta-ui-border);
+	border-radius: 9px;
+	background: var(--arta-ui-surface);
+	color: var(--arta-ui-accent);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.next:focus-visible {
+	outline: 3px solid var(--arta-ui-focus);
+	outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.bar {
+		transition: none;
+	}
+
+	.footer[data-state="loading"] .track {
+		animation: none;
+	}
+}

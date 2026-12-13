@@ -6,12 +6,17 @@ import { Input } from '../src/Input/Input';
 import { ByteSizeInput } from '../src/ByteSizeInput/ByteSizeInput';
 import { normalizeAmount } from '../src/Input/amount';
 import { samePhone } from '../src/Input/phone';
+import { InfiniteList } from '../src/InfiniteList/InfiniteList';
 
 jest.mock('../src/NativeSelect/style.module.scss', () => ({}));
 jest.mock('../src/Field/style.module.scss', () => ({}));
 jest.mock('../src/Tabs/style.module.scss', () => ({}));
 jest.mock('../src/Input/input.module.scss', () => ({}));
 jest.mock('../src/ByteSizeInput/style.module.scss', () => ({}));
+jest.mock('../src/Spinner/style.module.scss', () => ({}));
+jest.mock('../src/InfiniteList/style.module.scss', () => ({}));
+jest.mock('../src/Button/style.module.scss', () => ({}));
+jest.mock('../src/Loading/style.module.scss', () => ({}));
 
 test('renders a native select with the selected option and accessible feedback', () => {
 	const html = renderToStaticMarkup(h(NativeSelect, {
@@ -92,4 +97,21 @@ test('gives the byte size field, its input and its unit select the app classes',
 	expect(html).toMatch(/^<div class="[^"]*app-field">/);
 	expect(html).toMatch(/<input[^>]*class="[^"]*app-input"[^>]*value="1"/);
 	expect(html).toMatch(/<select class="[^"]*app-select"/);
+});
+
+test('renders a cursor list on the server with a link to the next page and the share seen', () => {
+	const html = renderToStaticMarkup(h(InfiniteList, {
+		as: 'ul', role: 'list', className: 'grid', hasMore: true, onLoadMore: () => undefined,
+		nextHref: '/files/1?cursor=abc', loaded: 60, total: 240,
+	}, h('li', null, 'First')));
+
+	expect(html).toMatch(/^<ul role="list" class="grid"><li>First<\/li><\/ul>/);
+	expect(html).toContain('href="/files/1?cursor=abc"');
+	expect(html).toContain('Показано 60 из 240');
+	expect(html).toContain('inline-size:25%');
+	// Nothing to load or click until scripts run.
+	expect(html).not.toContain('<button');
+
+	const done = renderToStaticMarkup(h(InfiniteList, { hasMore: false, onLoadMore: () => undefined, nextHref: '/x?cursor=1' }));
+	expect(done).not.toContain('cursor=1');
 });

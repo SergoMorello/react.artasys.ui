@@ -36,6 +36,7 @@ export { CodeInput, type CodeInputProps } from "./CodeInput/CodeInput";
 export { Switch, type SwitchProps } from "./Switch/Switch";
 export { Badge, NotificationBadge, type BadgeProps, type NotificationBadgeProps } from "./Badge/Badge";
 export { Pagination, type PaginationProps, type PageLink } from "./Pagination/Pagination";
+export { InfiniteList, type InfiniteListProps, type InfiniteListLabels } from "./InfiniteList/InfiniteList";
 export { Modal, withModal, useModal, ModalProvider, ModalConfig, ModalFooter, ModalContentScroll, ModalPopupItem,
 	type ModalOptions, type ModalProps, type TModal, type TUseModalControl, type TModalConfigAction, type TPropsRender,
 	type TConfigComponent, type ModalProviderProps, type TShowEvent, type WithModalComponent, type ModalFooterProps,
