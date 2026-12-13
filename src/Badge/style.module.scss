@@ -19,6 +19,7 @@
 .badge[data-tone="warning"] { --badge-ink: var(--arta-ui-warning, #7a4c00); --badge-surface: var(--arta-ui-warning-surface, #fff4da); }
 .badge[data-tone="danger"] { --badge-ink: var(--arta-ui-danger); --badge-surface: var(--arta-ui-danger-surface); }
 .badge[data-outline] { background: transparent; border-color: currentColor; }
+.badge[data-solid] { background: var(--badge-ink); color: var(--arta-ui-surface); }
 .badge[data-rounded] { border-radius: 99px; }
 .badge[data-size="lg"] { padding: 4px 10px; font-size: .875em; }
 .dot { inline-size: 6px; block-size: 6px; border-radius: 50%; background: currentColor; }

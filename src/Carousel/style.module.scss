@@ -1,0 +1,106 @@
+.carousel {
+	--carousel-marker: var(--brand-accent-primary, var(--arta-ui-accent));
+	position: relative;
+	inline-size: 100%;
+	block-size: 100%;
+	overflow: hidden;
+
+	&:focus-visible { outline: 2px solid var(--arta-ui-focus); outline-offset: 2px; }
+}
+
+.strip {
+	display: flex;
+	inline-size: 100%;
+	block-size: 100%;
+	overflow-x: auto;
+	overflow-y: hidden;
+	scroll-snap-type: x mandatory;
+	scroll-behavior: smooth;
+	scrollbar-width: none;
+	overscroll-behavior-x: contain;
+	touch-action: pan-x pan-y;
+
+	&::-webkit-scrollbar { display: none; }
+}
+
+.slide {
+	display: flex;
+	flex: 0 0 100%;
+	justify-content: center;
+	align-items: center;
+	inline-size: 100%;
+	block-size: 100%;
+	scroll-snap-align: start;
+	scroll-snap-stop: always;
+}
+
+/* Markers are short bars: the current one is longer, so position reads without colour alone. */
+.markers {
+	position: absolute;
+	inset-inline: 0;
+	inset-block-end: 8px;
+	display: flex;
+	justify-content: center;
+	gap: 4px;
+	pointer-events: none;
+}
+
+.marker {
+	inline-size: 14px;
+	block-size: 14px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	cursor: pointer;
+	pointer-events: auto;
+
+	&::before {
+		display: block;
+		inline-size: 8px;
+		block-size: 4px;
+		margin-inline: auto;
+		border-radius: 2px;
+		background: var(--neutral-300, var(--arta-ui-border));
+		box-shadow: 0 0 0 1px rgb(255 255 255 / 70%);
+		content: '';
+		transition: inline-size .2s, background-color .2s;
+	}
+
+	&[aria-current="true"] { inline-size: 22px; }
+	&[aria-current="true"]::before { inline-size: 18px; background: var(--carousel-marker); }
+	&:focus-visible { outline: 2px solid var(--arta-ui-focus); outline-offset: 1px; border-radius: 3px; }
+}
+
+.arrow {
+	position: absolute;
+	inset-block-start: 50%;
+	display: grid;
+	place-items: center;
+	inline-size: 36px;
+	block-size: 36px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: rgb(255 255 255 / 88%);
+	color: var(--brand-primary, var(--arta-ui-text));
+	cursor: pointer;
+	translate: 0 -50%;
+
+	svg { inline-size: 16px; block-size: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+	&:focus-visible { outline: 2px solid var(--arta-ui-focus); outline-offset: 2px; }
+}
+
+.previous { inset-inline-start: 8px; }
+.next { inset-inline-end: 8px; }
+
+@media (hover: hover) {
+	.arrow { opacity: 0; transition: opacity .2s; }
+	.carousel:hover .arrow, .arrow:focus-visible { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.strip { scroll-behavior: auto; }
+	.marker::before, .arrow { transition: none; }
+}

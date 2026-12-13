@@ -1,0 +1,84 @@
+.stepper {
+	--stepper-height: 44px;
+	display: inline-grid;
+	grid-template-columns: var(--stepper-height) auto var(--stepper-height);
+	align-items: stretch;
+	inline-size: max-content;
+	block-size: var(--stepper-height);
+	border: 1px solid var(--arta-ui-border);
+	border-radius: var(--arta-ui-radius);
+	background: var(--arta-ui-surface);
+	color: var(--arta-ui-text);
+
+	&:focus-within {
+		border-color: var(--arta-ui-focus);
+		box-shadow: 0 0 0 1px var(--arta-ui-focus);
+	}
+
+	&[data-disabled] { opacity: .65; }
+}
+
+.small { --stepper-height: 34px; }
+
+/* `full`: the stepper fills its field, the number takes the spare width. */
+.full {
+	grid-template-columns: var(--stepper-height) minmax(0, 1fr) var(--stepper-height);
+	inline-size: 100%;
+}
+
+.button {
+	display: grid;
+	place-items: center;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: calc(var(--arta-ui-radius) - 1px);
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+
+	svg {
+		inline-size: 12px;
+		block-size: 12px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.6;
+		stroke-linecap: round;
+	}
+
+	@media (hover: hover) {
+		&:hover:not(:disabled) { background: var(--arta-ui-soft); }
+	}
+
+	&:active:not(:disabled) { background: var(--arta-ui-border); }
+	&:disabled { color: var(--arta-ui-muted); opacity: .45; cursor: default; }
+	&:focus-visible { outline: 2px solid var(--arta-ui-focus); outline-offset: -2px; }
+}
+
+.value {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 3px;
+	padding-inline: 2px;
+	border-inline: 1px solid var(--arta-ui-border);
+}
+
+.input {
+	min-inline-size: 2ch;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	text-align: center;
+
+	&:focus { outline: none; }
+}
+
+.unit {
+	color: var(--arta-ui-muted);
+	font-size: .85em;
+}

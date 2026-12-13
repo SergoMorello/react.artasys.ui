@@ -36,6 +36,10 @@ import { Avatar, Image, Select, Tabs } from 'react-artasys-ui';
 | `CookieConsentBanner` | Управляемый компонент с `open` и обработчиком результата. Приложение закрывает его после решения и сохраняет выбор. |
 | `Provider`, `Modal` | `Provider` оборачивает приложение один раз и уже включает `Modal.Provider` из react-hoc-modal и окно `useConfirmation`. `Modal` — это `react-hoc-modal` без изменений, см. [раздел ниже](#модальные-окна-modal). |
 | `useConfirmation`, `ConfirmationProvider` | Окно подтверждения на react-hoc-modal, см. [раздел ниже](#окно-подтверждения-useconfirmation). |
+| `Stepper` | Число с кнопками − и +, например количество в корзине. Введённое значение применяется по Enter или при потере фокуса и держится в пределах `min`…`max`. Клики не уходят наружу, поэтому степпер можно класть в карточку-ссылку. |
+| `RangeSlider` | Диапазон с двумя ползунками, например цена в фильтре. `value` и `onChange` используют пару `[от, до]`; поля «От» и «До» для точного ввода отключаются через `inputs={false}`. |
+| `Carousel`, `useCarousel` | Слайды на нативной прокрутке со snap: свайп, маркеры, стрелки (`arrows`) и клавиши ← →. `previewOnHover` переключает слайд при наведении на маркер — для карточек товара. `useCarousel(items, initial)` хранит индекс и даёт `next`, `previous`. |
+| `LoadingOverlay` | Содержимое остаётся на месте и затемняется под спиннером, пока `active`. `sticky` держит спиннер в видимой части длинного списка. |
 | `PageHeader`, `Panel`, `Details` | Заголовок страницы, секция и список свойств. Действия, ссылки и иконки передаются как React-элементы. |
 
 Для табов внутри страницы можно использовать `value` и `onChange`, а `keepMounted` сохраняет состояние скрытых панелей. `syncHash` включает переходы по хешу в неуправляемом режиме. При использовании `anchors` или `anchorPrefix` внешняя ссылка может открыть нужную вкладку и прокрутить до элемента внутри неё.
@@ -110,6 +114,8 @@ import { Provider } from 'react-artasys-ui';
 	<App />
 </Provider>
 ```
+
+Выдвижная панель — это режим react-hoc-modal: `withModal(Menu, { drawer: 'left', drawerWidth: 'min(50%, 420px)' })`, затем `Menu.show()`. Отдельного компонента для неё в ките нет.
 
 Без `Provider` окно выводит `ConfirmationProvider` внутри `Modal.Provider` из react-hoc-modal. Внутри `Provider` он ничего не добавляет и его параметры не применяются.
 

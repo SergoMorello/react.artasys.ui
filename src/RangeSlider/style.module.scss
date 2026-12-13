@@ -1,0 +1,139 @@
+.range {
+	--range-thumb: 20px;
+	--range-ink: var(--brand-primary, var(--arta-ui-text));
+	--range-fill: var(--brand-accent-primary, var(--arta-ui-accent));
+	display: grid;
+	gap: 10px;
+	min-inline-size: 0;
+
+	&[data-disabled] { opacity: .65; }
+}
+
+/* Side by side when there is room for full prices, one under the other in a narrow filter column. */
+.inputs {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+	gap: 8px;
+}
+
+.bound {
+	position: relative;
+	display: block;
+	min-inline-size: 0;
+}
+
+.boundLabel {
+	position: absolute;
+	inset-block: 0;
+	inset-inline-start: 10px;
+	display: flex;
+	align-items: center;
+	color: var(--arta-ui-muted);
+	font-size: .85em;
+	pointer-events: none;
+}
+
+/* Two classes: the number keeps its room after the label over the shared control padding. */
+.number.number {
+	min-block-size: 38px;
+	padding-block: 6px;
+	padding-inline: 34px 8px;
+	font-variant-numeric: tabular-nums;
+
+	&[data-unit] { padding-inline-end: 24px; }
+}
+
+.unit {
+	position: absolute;
+	inset-block: 0;
+	inset-inline-end: 10px;
+	display: flex;
+	align-items: center;
+	color: var(--arta-ui-muted);
+	font-size: .85em;
+	pointer-events: none;
+}
+
+.track {
+	position: relative;
+	block-size: var(--range-thumb);
+	margin-inline: calc(var(--range-thumb) / 2);
+}
+
+.rail,
+.fill {
+	position: absolute;
+	inset-block-start: 50%;
+	block-size: 4px;
+	border-radius: 2px;
+	translate: 0 -50%;
+}
+
+.rail {
+	inset-inline: calc(var(--range-thumb) / -2);
+	background: var(--neutral-200, var(--arta-ui-border));
+}
+
+.fill {
+	inset-inline-start: var(--range-from);
+	inline-size: calc(var(--range-to) - var(--range-from));
+	background: var(--range-fill);
+}
+
+/* Both thumbs lie over one track: the inputs let clicks through, only their thumbs catch them. */
+.thumb {
+	position: absolute;
+	inset-block: 0;
+	inset-inline: calc(var(--range-thumb) / -2);
+	inline-size: calc(100% + var(--range-thumb));
+	margin: 0;
+	background: transparent;
+	appearance: none;
+	pointer-events: none;
+
+	&[data-front] { z-index: 1; }
+
+	&::-webkit-slider-runnable-track { block-size: var(--range-thumb); background: transparent; }
+	&::-moz-range-track { background: transparent; }
+
+	&::-webkit-slider-thumb {
+		inline-size: var(--range-thumb);
+		block-size: var(--range-thumb);
+		border: 2px solid var(--range-ink);
+		border-radius: 50%;
+		background: var(--arta-ui-surface);
+		cursor: grab;
+		appearance: none;
+		pointer-events: auto;
+		transition: transform .15s, box-shadow .15s;
+	}
+
+	&::-moz-range-thumb {
+		box-sizing: border-box;
+		inline-size: var(--range-thumb);
+		block-size: var(--range-thumb);
+		border: 2px solid var(--range-ink);
+		border-radius: 50%;
+		background: var(--arta-ui-surface);
+		cursor: grab;
+		pointer-events: auto;
+	}
+
+	&:active::-webkit-slider-thumb { cursor: grabbing; transform: scale(1.1); }
+	&:focus-visible { outline: none; }
+	&:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--arta-ui-surface), 0 0 0 5px var(--arta-ui-focus); }
+	&:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--arta-ui-surface), 0 0 0 5px var(--arta-ui-focus); }
+	&:disabled::-webkit-slider-thumb { cursor: default; }
+}
+
+.scale {
+	display: flex;
+	justify-content: space-between;
+	color: var(--arta-ui-muted);
+	font-size: .8em;
+	font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.thumb::-webkit-slider-thumb { transition: none; }
+}

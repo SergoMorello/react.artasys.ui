@@ -49,4 +49,9 @@ export { FileArea, getFileUploadKey, type FileAreaProps, type FileAreaLabels,
 export { ByteSizeInput, type ByteSizeInputProps, type ByteUnit } from "./ByteSizeInput/ByteSizeInput";
 export { Quota, type QuotaProps } from "./Quota/Quota";
 export { PageHeader, Panel, Details, type PageHeaderProps, type PanelProps, type DetailsProps } from "./Layout/Layout";
+export { Stepper, type StepperProps } from "./Stepper/Stepper";
+export { RangeSlider, type RangeSliderProps, type Range } from "./RangeSlider/RangeSlider";
+export { Carousel, type CarouselProps } from "./Carousel/Carousel";
+export { useCarousel } from "./Carousel/useCarousel";
+export { LoadingOverlay, type LoadingOverlayProps } from "./LoadingOverlay/LoadingOverlay";
 export type { NavigationLink } from "./ui-types";

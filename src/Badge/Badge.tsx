@@ -9,12 +9,14 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 	rounded?: boolean;
 	outline?: boolean;
 	pulse?: boolean;
+	/** Filled with the tone colour, for counters and price marks over images. */
+	solid?: boolean;
 }
 
 export const Badge = ({
-	tone = 'neutral', size = 'sm', dot, icon, rounded, outline, pulse, className, children, ...props
+	tone = 'neutral', size = 'sm', dot, icon, rounded, outline, pulse, solid, className, children, ...props
 }: BadgeProps) => <span {...props} data-tone={tone} data-size={size} data-rounded={rounded || undefined}
-	data-outline={outline || undefined} className={[styles.badge, className].filter(Boolean).join(' ')}>
+	data-outline={outline || undefined} data-solid={solid || undefined} className={[styles.badge, className].filter(Boolean).join(' ')}>
 	{dot && <span className={styles.dot} data-pulse={pulse || undefined} aria-hidden="true" />}
 	{icon && <span className={styles.icon} aria-hidden="true">{icon}</span>}
 	{children}

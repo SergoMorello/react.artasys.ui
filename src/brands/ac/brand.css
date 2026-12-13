@@ -21,3 +21,16 @@ body.brand-ac {
     --success-primary: #2BC3A0;
     --success-secondary: #F0FFF1;
 }
+/* Shared control tokens in the ArtaComp colours: ink text, steel-blue focus, warm-grey lines. */
+body.brand-ac {
+    --arta-ui-surface: var(--neutral-white);
+    --arta-ui-text: var(--neutral-900-text);
+    --arta-ui-muted: var(--neutral-500);
+    --arta-ui-border: var(--neutral-300);
+    --arta-ui-accent: var(--brand-accent-secondary);
+    --arta-ui-soft: var(--neutral-150);
+    --arta-ui-danger: #C8321F;
+    --arta-ui-danger-surface: var(--error-secondary);
+    --arta-ui-radius: 8px;
+    --arta-ui-focus: var(--brand-accent-secondary);
+}

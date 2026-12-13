@@ -13,6 +13,10 @@ jest.mock('../src/Field/style.module.scss', () => ({}));
 jest.mock('../src/Tabs/style.module.scss', () => ({}));
 jest.mock('../src/Input/input.module.scss', () => ({}));
 jest.mock('../src/ByteSizeInput/style.module.scss', () => ({}));
+jest.mock('../src/Stepper/style.module.scss', () => ({}));
+jest.mock('../src/RangeSlider/style.module.scss', () => ({}));
+jest.mock('../src/Carousel/style.module.scss', () => ({}));
+jest.mock('../src/LoadingOverlay/style.module.scss', () => ({}));
 jest.mock('../src/Spinner/style.module.scss', () => ({}));
 jest.mock('../src/InfiniteList/style.module.scss', () => ({}));
 jest.mock('../src/Button/style.module.scss', () => ({}));
@@ -97,6 +101,41 @@ test('gives the byte size field, its input and its unit select the app classes',
 	expect(html).toMatch(/^<div class="[^"]*app-field">/);
 	expect(html).toMatch(/<input[^>]*class="[^"]*app-input"[^>]*value="1"/);
 	expect(html).toMatch(/<select class="[^"]*app-select"/);
+});
+
+describe('new controls', () => {
+	const { Stepper } = require('../src/Stepper/Stepper');
+	const { RangeSlider } = require('../src/RangeSlider/RangeSlider');
+	const { Carousel } = require('../src/Carousel/Carousel');
+	const { LoadingOverlay } = require('../src/LoadingOverlay/LoadingOverlay');
+
+	test('stepper names its field and disables the step past a bound', () => {
+		const html = renderToStaticMarkup(h(Stepper, { value: 1, min: 1, max: 5, unit: 'шт.' }));
+		expect(html).toContain('aria-label="Количество"');
+		expect(html).toMatch(/aria-label="Уменьшить"[^>]*disabled=""/);
+		expect(html).not.toMatch(/aria-label="Увеличить"[^>]*disabled=""/);
+		expect(html).toContain('value="1"');
+		expect(html).toContain('шт.');
+	});
+
+	test('range slider keeps both bounds inside the limits', () => {
+		const html = renderToStaticMarkup(h(RangeSlider, { min: 100, max: 900, value: [50, 1000], onChange: () => {}, label: 'Цена' }));
+		expect(html.match(/type="range"/g)).toHaveLength(2);
+		expect(html).toMatch(/aria-label="От"[^>]*value="100"|value="100"[^>]*aria-label="От"/);
+		expect(html).toContain('--range-from:0%;--range-to:100%');
+	});
+
+	test('carousel marks the current slide and hides the others from screen readers', () => {
+		const html = renderToStaticMarkup(h(Carousel, { index: 1, onIndexChange: () => {} }, h('img', { alt: 'a' }), h('img', { alt: 'b' })));
+		expect(html).toContain('aria-roledescription="карусель"');
+		expect(html.match(/aria-hidden="true"/g)).toHaveLength(1);
+		expect(html).toMatch(/aria-label="Изображение 2 из 2" aria-current="true"/);
+	});
+
+	test('loading overlay marks the content busy only while active', () => {
+		expect(renderToStaticMarkup(h(LoadingOverlay, { active: true }, 'List'))).toContain('aria-busy="true"');
+		expect(renderToStaticMarkup(h(LoadingOverlay, { active: false }, 'List'))).not.toContain('aria-busy');
+	});
 });
 
 test('renders a cursor list on the server with a link to the next page and the share seen', () => {
