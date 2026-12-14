@@ -2,7 +2,7 @@ import styles from "./style.module.scss";
 import type { DropdownProps } from "./Dropdown";
 import { useEffect, useMemo, useRef } from "react";
 
-export interface DropdownItemsProps extends Pick<DropdownProps, 'items' | 'disabled' | 'enableRerenderItems'> {
+export interface DropdownItemsProps extends Pick<DropdownProps, 'items' | 'disabled' | 'enableRerenderItems' | 'inline'> {
 	isOpen: boolean;
 	id?: string;
 };
@@ -12,6 +12,7 @@ export const DropdownItems = ({
 	isOpen,
 	enableRerenderItems,
 	disabled,
+	inline,
 	id
 }: DropdownItemsProps) => {
 	const listRef = useRef<HTMLUListElement>(null);
@@ -24,7 +25,8 @@ export const DropdownItems = ({
 	}, [enableRerenderItems, items, isOpen]);
 
 	useEffect(() => {
-		if (!isOpen || !listRef.current) {
+		// В потоке список не выходит за родителя — сдвигать его не нужно
+		if (!isOpen || !listRef.current || inline) {
 			// Очищаем стили при закрытии, чтобы при следующем открытии 
 			// расчеты начинались с исходной позиции
 			if (listRef.current) listRef.current.style.translate = '';
@@ -55,7 +57,7 @@ export const DropdownItems = ({
 		if (translateX !== 0) {
 			listRef.current.style.translate = `${translateX}px 0`;
 		}
-	}, [isOpen]);
+	}, [isOpen, inline]);
 
 	if (disabled) return null;
 

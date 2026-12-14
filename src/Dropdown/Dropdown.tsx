@@ -1,5 +1,6 @@
 import {
 	AllHTMLAttributes,
+	ReactNode,
 	useRef,
 	useState,
 	FunctionComponentElement,
@@ -26,7 +27,11 @@ export interface DropdownProps extends UIComponent<AllHTMLAttributes<HTMLDivElem
 	split?: boolean;
 	/** Opens on mouse hover and closes shortly after the pointer leaves. */
 	hover?: boolean;
+	/** The list opens in the flow under the button and pushes what follows down, as in a mobile menu. */
+	inline?: boolean;
 	arrow?: boolean;
+	/** Replaces the default triangle; it turns over while the list is open, like the triangle. */
+	arrowIcon?: ReactNode;
 	items?: FunctionComponentElement<DropdownItemProps> | FunctionComponentElement<DropdownItemProps>[];
 	disabled?: boolean;
 	enableRerenderItems?: boolean;
@@ -36,6 +41,9 @@ export interface DropdownProps extends UIComponent<AllHTMLAttributes<HTMLDivElem
 
 const HOVER_OPEN_DELAY = 50;
 const HOVER_CLOSE_DELAY = 200;
+
+/** Открытый по наведению список: следующий такой закрывает его сразу, не дожидаясь задержки закрытия. */
+let closeOpenHover: (() => void) | null = null;
 
 const setRef = <T,>(ref: Ref<T> | undefined, value: T | null) => {
 	if (typeof ref === 'function') ref(value);
@@ -47,11 +55,13 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps>(({
 	className,
 	items,
 	arrow = true,
+	arrowIcon,
 	direction = 'down',
 	position = 'right',
 	split = false,
 	disabled,
 	hover = false,
+	inline = false,
 	enableRerenderItems = true,
 	onShow,
 	onHide,
@@ -69,6 +79,9 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps>(({
 	const callbacks = useRef({ onShow, onHide });
 	callbacks.current = { onShow, onHide };
 	const wasOpen = useRef(false);
+	const closeRef = useRef(() => {});
+	// Стабильная ссылка: по ней список узнаёт себя в closeOpenHover
+	const closeSelf = useRef(() => closeRef.current()).current;
 
 	const clearHoverTimeout = () => {
 		if (hoverTimeout.current) {
@@ -179,6 +192,17 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps>(({
 		if (disabled && isOpen) close();
 	}, [disabled]);
 
+	closeRef.current = close;
+
+	useEffect(() => {
+		if (!hover || !isOpen) return;
+		if (closeOpenHover !== closeSelf) closeOpenHover?.();
+		closeOpenHover = closeSelf;
+		return () => {
+			if (closeOpenHover === closeSelf) closeOpenHover = null;
+		};
+	}, [hover, isOpen]);
+
 	useEffect(() => clearHoverTimeout, []);
 
 	useEffect(() => {
@@ -189,10 +213,10 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps>(({
 	}, [isOpen]);
 
 	const classNames = cx('ui-dropdown', styles.container, className, direction && styles[direction],
-		position && styles[position], split && styles.split, isOpen && styles.opened);
+		position && styles[position], split && styles.split, inline && styles.inline, isOpen && styles.opened);
 
 	const showArrow = arrow && !disabled;
-	const arrowElement = showArrow && <Arrow className={styles['arrow']} onClick={handleClickArrow}/>;
+	const arrowElement = showArrow && <Arrow className={styles['arrow']} onClick={handleClickArrow}>{arrowIcon}</Arrow>;
 
 	return(<DropdownContext.Provider value={{
 		close
@@ -228,6 +252,7 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps>(({
 				isOpen={isOpen}
 				disabled={disabled}
 				enableRerenderItems={enableRerenderItems}
+				inline={inline}
 				items={items}
 			/>
 		</div>

@@ -15,8 +15,11 @@ export const formatPhone = (value: string, region?: PhoneRegion): string => {
 	const phoneFormat = getPhoneFormat(region);
 	let digits = value.replace(/\D/g, '');
 	if (!phoneFormat || !digits) return value;
+	// Значение с «+» уже содержит код страны: это номер в маске, возможно недописанный (после Backspace
+	// в управляемом поле остаётся 10 цифр). Код дописывается только к номеру без него, например 9001234567.
+	const international = value.trimStart().startsWith('+');
 	if (digits.length === 11 && phoneFormat.prefix.test(digits)) digits = phoneFormat.code + digits.slice(1);
-	else if (digits.length === 10) digits = phoneFormat.code + digits;
+	else if (digits.length === 10 && !international) digits = phoneFormat.code + digits;
 	return format(digits, { mask: phoneFormat.mask, replacement: phoneReplacement });
 };
 

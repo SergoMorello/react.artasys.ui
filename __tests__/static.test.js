@@ -5,7 +5,7 @@ import { Tabs } from '../src/Tabs/Tabs';
 import { Input } from '../src/Input/Input';
 import { ByteSizeInput } from '../src/ByteSizeInput/ByteSizeInput';
 import { normalizeAmount } from '../src/Input/amount';
-import { samePhone } from '../src/Input/phone';
+import { formatPhone, samePhone } from '../src/Input/phone';
 import { InfiniteList } from '../src/InfiniteList/InfiniteList';
 
 jest.mock('../src/NativeSelect/style.module.scss', () => ({}));
@@ -153,4 +153,13 @@ test('renders a cursor list on the server with a link to the next page and the s
 
 	const done = renderToStaticMarkup(h(InfiniteList, { hasMore: false, onLoadMore: () => undefined, nextHref: '/x?cursor=1' }));
 	expect(done).not.toContain('cursor=1');
+});
+
+test('formats a phone without the country code but keeps an unfinished masked number in place', () => {
+	expect(formatPhone('9001234567', 'RU')).toBe('+7 (900)-123-45-67');
+	expect(formatPhone('89001234567', 'RU')).toBe('+7 (900)-123-45-67');
+	// После Backspace в управляемом поле: 10 цифр вместе с кодом страны, сдвигать их нельзя.
+	expect(formatPhone('+7 (903)-241-99-0', 'RU')).toBe('+7 (903)-241-99-0');
+	expect(formatPhone('+1 (202) 555-012', 'US')).toBe('+1 (202) 555-012');
+	expect(formatPhone('+49 30 1234567', undefined)).toBe('+49 30 1234567');
 });

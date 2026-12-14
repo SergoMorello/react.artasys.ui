@@ -38,3 +38,14 @@
 	border-left: var(--ui-arrow-max);
 	border-bottom: var(--ui-arrow-min);
 }
+
+/* A custom icon replaces the triangle. */
+.container.icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.container.icon::after {
+	display: none;
+}

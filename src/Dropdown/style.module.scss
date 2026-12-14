@@ -69,7 +69,7 @@
 			visibility: visible;
 			transform: translateY(0);
 		}
-		.arrow::after {
+		.arrow {
 			rotate: 180deg;
 		}
 	} 
@@ -103,15 +103,60 @@
 						background-color: var(--brand-300-primary, var(--arta-ui-soft, #eaf3fb));
 						border-radius: inherit;
 					}
+
+					/* Ссылка или кнопка в пункте занимает его целиком: подсвечен весь пункт —
+					   значит, и нажатие по полям вокруг текста должно срабатывать. */
+					> a,
+					> button {
+						display: block;
+						width: calc(100% + 14px);
+						margin: -7px;
+						padding: 7px;
+						box-sizing: border-box;
+						color: inherit;
+						font: inherit;
+						text-align: inherit;
+						text-decoration: none;
+					}
 			}
 	}
 	
+	/* Список в потоке под кнопкой: раздвигает соседей вместо того, чтобы их перекрывать. */
+	&.inline {
+		align-items: stretch;
+		max-width: 100%;
+		min-width: 0;
+
+		/* Ширину задаёт родитель: длинный пункт переносится, а не растягивает его вбок. */
+		> .dropdown-list li.item {
+			white-space: normal;
+			overflow-wrap: anywhere;
+		}
+
+		> .dropdown-list {
+			display: none;
+			position: static;
+			width: 100%;
+			background-color: transparent;
+			box-shadow: none;
+			transform: none;
+			transition: none;
+		}
+
+		&.opened > .dropdown-list {
+			display: flex;
+		}
+	}
+
+	/* The whole arrow turns, so a custom arrowIcon turns the same way as the triangle. */
 	.arrow {
 		padding: 5px;
+		transition: rotate 0.1s;
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.dropdown-list {
+		.dropdown-list,
+		.arrow {
 			transition: none;
 		}
 	}
