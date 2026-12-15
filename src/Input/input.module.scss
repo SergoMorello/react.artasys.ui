@@ -39,3 +39,9 @@ textarea.autoTextarea {
 .withIcon > .iconControl.iconControl {
 	padding-inline-start: calc(var(--arta-ui-input-icon-offset, 12px) * 2 + var(--arta-ui-input-icon-size, 16px));
 }
+
+.noClear::-webkit-search-cancel-button {
+	-webkit-appearance: none;
+	appearance: none;
+	display: none;
+}

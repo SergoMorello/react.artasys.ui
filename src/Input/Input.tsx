@@ -21,10 +21,12 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement | HTMLT
 	phoneRegion?: PhoneRegion;
 	/** Shown at the start of a single-line field, e.g. a search icon; not used with `textarea`. Decorative: give the field a label or aria-label. */
 	icon?: ReactNode;
+	/** `false` hides the browser's clear (×) button of a `type="search"` field. Default `true`. */
+	clearable?: boolean;
 }
 
 export const Input = forwardRef<HTMLInputElement | HTMLTextAreaElement, InputProps>(({
-	label, htmlFor, full, note, error, fieldClassName, textarea, rows, maxRows, cols, wrap, phoneRegion, icon, type, ...props
+	label, htmlFor, full, note, error, fieldClassName, textarea, rows, maxRows, cols, wrap, phoneRegion, icon, clearable = true, type, ...props
 }, ref) => {
 	const withIcon = Boolean(icon) && !textarea;
 	const generatedId = useId();
@@ -32,7 +34,7 @@ export const Input = forwardRef<HTMLInputElement | HTMLTextAreaElement, InputPro
 	const attributes = {
 		...props,
 		id,
-		className: [fieldStyles.control, withIcon && styles.iconControl, props.className].filter(Boolean).join(' '),
+		className: [fieldStyles.control, withIcon && styles.iconControl, !clearable && styles.noClear, props.className].filter(Boolean).join(' '),
 		'aria-invalid': props['aria-invalid'] ?? (error ? true : undefined),
 		'aria-describedby': fieldDescription(id, note, error, props['aria-describedby']),
 	};

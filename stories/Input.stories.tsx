@@ -30,3 +30,7 @@ export const WithIcon: Story = {
 		icon: <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="7" cy="7" r="5" /><path d="m11 11 3.5 3.5" /></svg>,
 	},
 };
+
+export const SearchWithoutClear: Story = {
+	args: { ...WithIcon.args, clearable: false, defaultValue: 'Крестика нет' },
+};
