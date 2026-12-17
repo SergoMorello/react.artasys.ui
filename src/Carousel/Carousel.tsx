@@ -16,9 +16,25 @@ export interface CarouselProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chi
 	/** Previous / next buttons at the sides. */
 	arrows?: boolean;
 	slideLabel?: (index: number, count: number) => string;
+	/** Most markers shown: past it the first, the last and those around the current one stay, the rest turn into «…». Default: 10 */
+	maxMarkers?: number;
 }
 
 const defaultSlideLabel = (index: number, count: number) => `Изображение ${index + 1} из ${count}`;
+
+/**
+ * Positions of the markers to show, `null` for a gap: all of them up to `max`, otherwise the first, the last and a
+ * window around the current one that keeps the total at `max`, e.g. 0 … 4 5 6 7 8 9 … 77.
+ */
+export const visibleMarkers = (count: number, current: number, max: number): (number | null)[] => {
+	if (count <= max || max < 5) return Array.from({ length: count }, (_, position) => position);
+	const size = max - 2;
+	const start = Math.min(Math.max(current - Math.floor((size - 1) / 2), 1), count - 1 - size);
+	const window: (number | null)[] = Array.from({ length: size }, (_, offset) => start + offset);
+	if (start > 1) window.splice(0, 1, null);
+	if (start + size < count - 1) window.splice(window.length - 1, 1, null);
+	return [0, ...window, count - 1];
+};
 
 /**
  * Slides in a native scroll-snap strip: swipe, scroll, markers or arrows.
@@ -26,7 +42,7 @@ const defaultSlideLabel = (index: number, count: number) => `Изображен�
  */
 export const Carousel = ({
 	children, index, onIndexChange, fallback, label = 'Изображения', previewOnHover, arrows,
-	slideLabel = defaultSlideLabel, className, ...props
+	slideLabel = defaultSlideLabel, maxMarkers = 10, className, ...props
 }: CarouselProps) => {
 	const strip = useRef<HTMLDivElement>(null);
 	const scrolledByUser = useRef(false);
@@ -115,12 +131,12 @@ export const Carousel = ({
 			</button>
 		</>}
 		{count > 1 && <div className={styles.markers}>
-			{slides.map((_, position) => (
-				<button key={position} type="button" className={styles.marker}
+			{visibleMarkers(count, current, maxMarkers).map((position, slot) => position === null
+				? <span key={`gap-${slot}`} className={styles.gap} aria-hidden="true">…</span>
+				: <button key={position} type="button" className={styles.marker}
 					aria-label={slideLabel(position, count)} aria-current={position === current || undefined}
 					onMouseEnter={previewOnHover ? () => onIndexChange(position) : undefined}
-					onClick={event => { stay(event); onIndexChange(position); }} />
-			))}
+					onClick={event => { stay(event); onIndexChange(position); }} />)}
 		</div>}
 	</div>;
 };

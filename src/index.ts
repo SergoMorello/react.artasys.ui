@@ -43,6 +43,8 @@ export { Modal, withModal, useModal, ModalProvider, ModalConfig, ModalFooter, Mo
 	type ModalContentScrollProps, type ModalPopupItemProps } from "./Modal/Modal";
 export { useConfirmation, ConfirmationProvider, type ConfirmationProps, type ConfirmationData,
 	type ConfirmationSubmit, type ConfirmationProviderProps } from "./Confirmation";
+export { showImageViewer, hideImageViewer, ImageViewerProvider, type ImageViewerImage, type ImageViewerData,
+	type ImageViewerProviderProps } from "./ImageViewer";
 export { CookieConsentBanner, type CookieConsentBannerProps } from "./CookieConsentBanner/CookieConsentBanner";
 export { FileArea, getFileUploadKey, type FileAreaProps, type FileAreaLabels,
 	type FileUploadState, type FileUploadStatus } from "./FileArea/FileArea";
@@ -54,4 +56,7 @@ export { RangeSlider, type RangeSliderProps, type Range } from "./RangeSlider/Ra
 export { Carousel, type CarouselProps } from "./Carousel/Carousel";
 export { useCarousel } from "./Carousel/useCarousel";
 export { LoadingOverlay, type LoadingOverlayProps } from "./LoadingOverlay/LoadingOverlay";
+export { VideoPlayer, type VideoPlayerProps, type VideoSource, type VideoLink } from "./VideoPlayer/VideoPlayer";
+export { FilesLogo } from "./VideoPlayer/FilesLogo";
+export { formatDuration } from "./VideoPlayer/formatDuration";
 export type { NavigationLink } from "./ui-types";

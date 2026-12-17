@@ -72,6 +72,16 @@
 	&:focus-visible { outline: 2px solid var(--arta-ui-focus); outline-offset: 1px; border-radius: 3px; }
 }
 
+.gap {
+	inline-size: 14px;
+	block-size: 14px;
+	color: var(--neutral-300, var(--arta-ui-border));
+	font-size: 12px;
+	line-height: 6px;
+	text-align: center;
+	text-shadow: 0 0 2px rgb(255 255 255 / 70%);
+}
+
 .arrow {
 	position: absolute;
 	inset-block-start: 50%;

@@ -7,6 +7,10 @@ import { ByteSizeInput } from '../src/ByteSizeInput/ByteSizeInput';
 import { normalizeAmount } from '../src/Input/amount';
 import { formatPhone, samePhone } from '../src/Input/phone';
 import { InfiniteList } from '../src/InfiniteList/InfiniteList';
+import { visibleMarkers } from '../src/Carousel/Carousel';
+import { VideoPlayer } from '../src/VideoPlayer/VideoPlayer';
+import { formatDuration } from '../src/VideoPlayer/formatDuration';
+import { FilesLogo } from '../src/VideoPlayer/FilesLogo';
 
 jest.mock('../src/NativeSelect/style.module.scss', () => ({}));
 jest.mock('../src/Field/style.module.scss', () => ({}));
@@ -21,6 +25,7 @@ jest.mock('../src/Spinner/style.module.scss', () => ({}));
 jest.mock('../src/InfiniteList/style.module.scss', () => ({}));
 jest.mock('../src/Button/style.module.scss', () => ({}));
 jest.mock('../src/Loading/style.module.scss', () => ({}));
+jest.mock('../src/VideoPlayer/style.module.scss', () => ({}));
 
 test('renders a native select with the selected option and accessible feedback', () => {
 	const html = renderToStaticMarkup(h(NativeSelect, {
@@ -162,4 +167,48 @@ test('formats a phone without the country code but keeps an unfinished masked nu
 	expect(formatPhone('+7 (903)-241-99-0', 'RU')).toBe('+7 (903)-241-99-0');
 	expect(formatPhone('+1 (202) 555-012', 'US')).toBe('+1 (202) 555-012');
 	expect(formatPhone('+49 30 1234567', undefined)).toBe('+49 30 1234567');
+});
+
+test('shortens the carousel markers past the limit, keeping the first, the last and those around the current one', () => {
+	expect(visibleMarkers(8, 3, 10)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+	expect(visibleMarkers(78, 0, 10)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, null, 77]);
+	expect(visibleMarkers(78, 40, 10)).toEqual([0, null, 38, 39, 40, 41, 42, 43, null, 77]);
+	expect(visibleMarkers(78, 77, 10)).toEqual([0, null, 70, 71, 72, 73, 74, 75, 76, 77]);
+	expect(visibleMarkers(11, 5, 10)).toEqual([0, null, 3, 4, 5, 6, 7, 8, 9, 10]);
+});
+
+test('formats player durations', () => {
+	expect(formatDuration(7)).toBe('0:07');
+	expect(formatDuration(750)).toBe('12:30');
+	expect(formatDuration(3725)).toBe('1:02:05');
+	expect(formatDuration(-3)).toBe('0:00');
+});
+
+test('renders a video player with the largest source, the known duration and a size choice', () => {
+	const html = renderToStaticMarkup(h(VideoPlayer, {
+		label: 'Ролик', duration: 41, poster: '/poster.jpg',
+		sources: [{ url: '/720.mp4', size: 720 }, { url: '/1080.mp4', size: 1080 }],
+	}));
+	expect(html).toContain('aria-label="Ролик"');
+	expect(html).toContain('ui-video-player-bar');
+	expect(html).toContain('src="/1080.mp4"');
+	expect(html).toContain('poster="/poster.jpg"');
+	expect(html).toContain('0:00 из 0:41');
+	expect(html).toMatch(/aria-pressed="true"[^>]*>1080p/);
+
+	const single = renderToStaticMarkup(h(VideoPlayer, { label: 'Ролик', sources: [{ url: '/video.mp4' }] }));
+	expect(single).not.toContain('Качество видео');
+	expect(renderToStaticMarkup(h(VideoPlayer, { label: 'Ролик', sources: [] }))).toBe('');
+});
+
+test('links the video to where it lives on the poster and in the controls, pausing it first', () => {
+	const html = renderToStaticMarkup(h(VideoPlayer, {
+		label: 'Ролик', sources: [{ url: '/video.mp4' }],
+		link: { href: 'https://files.test/abcd?file=1', label: 'Смотреть на Files', logo: h(FilesLogo) },
+	}));
+	expect(html.match(/href="https:\/\/files.test\/abcd\?file=1"/g)).toHaveLength(2);
+	expect(html).toContain('target="_blank"');
+	expect(html).toContain('aria-label="Смотреть на Files"');
+	expect(html).toContain('Files</span>');
+	expect(renderToStaticMarkup(h(VideoPlayer, { label: 'Ролик', sources: [{ url: '/video.mp4' }] }))).not.toContain('<a ');
 });

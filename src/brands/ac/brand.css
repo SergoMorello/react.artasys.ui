@@ -28,6 +28,8 @@ body.brand-ac {
     --arta-ui-muted: var(--neutral-500);
     --arta-ui-border: var(--neutral-300);
     --arta-ui-accent: var(--brand-accent-secondary);
+    /* The player lies on a dark picture: the ArtaComp orange reads there, the steel blue does not. */
+    --video-player-accent: var(--brand-accent-primary);
     --arta-ui-soft: var(--neutral-150);
     --arta-ui-danger: #C8321F;
     --arta-ui-danger-surface: var(--error-secondary);
