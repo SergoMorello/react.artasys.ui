@@ -19,7 +19,7 @@ export { Button, type ButtonProps } from "./Button/Button";
 export { Spinner, type SpinnerProps } from "./Spinner/Spinner";
 export { Loading, type LoadingProps } from "./Loading/Loading";
 export { Progress, type ProgressProps } from "./Progress/Progress";
-export { Image, type ImageProps } from "./Image/Image";
+export { Image, imageSourceUrl, DEFAULT_IMAGE_SIZE, type ImageProps, type ImageSource } from "./Image/Image";
 export { Avatar, type AvatarProps } from "./Avatar/Avatar";
 export { Field, fieldDescription, type FieldProps, type FieldFeedback } from "./Field/Field";
 export { Input, FieldInput, type InputProps, type FieldInputProps } from "./Input/Input";

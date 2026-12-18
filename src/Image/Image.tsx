@@ -2,14 +2,62 @@ import { forwardRef, useCallback, useEffect, useLayoutEffect, useMemo, useRef, u
 import { thumbHashToApproximateAspectRatio, thumbHashToDataURL } from "thumbhash";
 import styles from "./style.module.scss";
 
+/**
+ * A picture as the projects' API objects (API/objects/Image) give it: the address without a size, the file's
+ * extension when the server knows it, the download of the original and the ThumbHash shown while it loads.
+ */
+export type ImageSource = {
+	/** null: the picture has no address yet, and the Image shows its fallback. */
+	content_route: string | null;
+	extension?: string | null;
+	download_route?: string | null;
+	thumbhash?: string | null;
+	/**
+	 * The size the picture is asked for when the Image has no `size` of its own; else DEFAULT_IMAGE_SIZE. Not `size`:
+	 * the objects keep the file's bytes there.
+	 */
+	default_size?: number | null;
+};
+
+/** The size a picture given as an ImageSource is asked for without `size` here or in it. */
+export const DEFAULT_IMAGE_SIZE = 512;
+
 export type ImageProps = Omit<ComponentPropsWithoutRef<'img'>, 'src' | 'alt'> & {
-	source: string;
+	/** An address, shown as it is, or a picture, asked for in the size of `size`. */
+	source: string | ImageSource;
+	/** Px of the preview of an ImageSource, added to its address as `?size=`; an address given as a string ignores it. */
+	size?: number;
 	alt: string;
+	/** The placeholder while the picture loads; an ImageSource gives its own. */
 	thumbhash?: string | null;
 	fallback?: ReactNode;
 	cover?: boolean;
 	frameClassName?: string;
 };
+
+const ABSOLUTE = /^[a-z][a-z\d+.-]*:/i;
+
+/**
+ * The address of a picture of this size: `{content_route}.{extension}?size={size}`, without `size` its `default_size`
+ * or DEFAULT_IMAGE_SIZE. The extension is added only when the path has none yet, so a file on a public disk keeps its
+ * own. An address given as a string stays as it is: a placeholder or a local file takes no size.
+ */
+export function imageSourceUrl(source: string | (ImageSource & { content_route: string }), size?: number): string;
+export function imageSourceUrl(source: string | ImageSource, size?: number): string | null;
+export function imageSourceUrl(source: string | ImageSource, size?: number): string | null {
+	if (typeof source === 'string') return source;
+	const route = source.content_route;
+	if (route === null) return null;
+	const wanted = size ?? source.default_size ?? DEFAULT_IMAGE_SIZE;
+	const extension = source.extension?.replace(/^\./, '');
+
+	const url = new URL(route, 'http://localhost');
+	if (extension && !/\.[^/.]+$/.test(url.pathname)) url.pathname += `.${extension}`;
+	url.searchParams.set('size', String(Math.max(1, Math.round(wanted))));
+
+	if (ABSOLUTE.test(route)) return url.toString();
+	return route.startsWith('/') ? `${url.pathname}${url.search}${url.hash}` : `${url.pathname.slice(1)}${url.search}${url.hash}`;
+}
 
 const decodePlaceholder = (thumbhash: string | null) => {
 	if (!thumbhash) return null;
@@ -37,9 +85,11 @@ const useImageLayoutEffect = typeof window === 'undefined' ? useEffect : useLayo
 const QUICK_LOAD_MS = 150;
 
 const ImageContent = ({
-	source, thumbhash = null, fallback, className, frameClassName, cover, hidden, onLoad, onError, imageRef, ...props
+	source, size, thumbhash: ownThumbhash, fallback, className, frameClassName, cover, hidden, onLoad, onError, imageRef, ...props
 }: ImageProps & { imageRef: ForwardedRef<HTMLImageElement> }) => {
-	const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+	const thumbhash = ownThumbhash ?? (typeof source === 'string' ? null : source.thumbhash ?? null);
+	const src = imageSourceUrl(source, size);
+	const [status, setStatus] = useState<'loading' | 'ready' | 'error'>(src === null ? 'error' : 'loading');
 	const [faded, setFaded] = useState(false);
 	const placeholder = useMemo(() => decodePlaceholder(thumbhash), [thumbhash]);
 	const image = useRef<HTMLImageElement | null>(null);
@@ -86,7 +136,7 @@ const ImageContent = ({
 			<img
 				decoding="async"
 				{...props}
-				src={source}
+				src={src ?? undefined}
 				ref={attachImage}
 				className={className ? `${styles.content} ${className}` : styles.content}
 				onLoad={event => {
@@ -104,5 +154,5 @@ const ImageContent = ({
 };
 
 export const Image = forwardRef<HTMLImageElement, ImageProps>((props, ref) => (
-	<ImageContent key={JSON.stringify([props.source, props.srcSet, props.sizes])} {...props} imageRef={ref} />
+	<ImageContent key={JSON.stringify([imageSourceUrl(props.source, props.size), props.srcSet, props.sizes])} {...props} imageRef={ref} />
 ));
